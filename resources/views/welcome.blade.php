@@ -6,60 +6,137 @@
     <title>Medicare System</title>
     <!-- مكتبة الربط السحابي Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- مكتبة المكالمات الصوتية المباشرة PeerJS -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <!-- مكتبة ZXing لقراءة جميع أنواع الباركود والـ DataMatrix المربع للأدوية -->
+    <script src="https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js"></script>
     <style>
+        :root {
+            --primary: #065f46;
+            --primary-light: #10b981;
+            --primary-dark: #022c22;
+            --accent: #0ea5e9;
+            --bg-main: #f0f4f8;
+            --surface: #ffffff;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-soft: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+            --shadow-luxury: 0 20px 35px -10px rgba(6, 95, 70, 0.22);
+        }
+
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background-color: #f1f5f9; color: #334155; display: flex; flex-direction: column; min-height: 100vh; }
-        header { background-color: #047857; color: white; padding: 15px 20px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
-        .header-container { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-        .logo-area { display: flex; align-items: center; gap: 12px; }
-        .logo-img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid #6ee7b7; background: white; }
-        .logo-icon-default { background: #10b981; width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
-        .clock-box { background: rgba(255, 255, 255, 0.15); padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; border: 1px solid rgba(255,255,255,0.2); text-align: center; }
-        .user-info { background: #065f46; padding: 6px 16px; border-radius: 20px; display: flex; align-items: center; gap: 10px; font-size: 14px; }
-        .badge { background: #6ee7b7; color: #064e3b; padding: 2px 8px; border-radius: 12px; font-weight: bold; font-size: 12px; }
-        main { max-width: 1100px; width: 95%; margin: 25px auto; flex-grow: 1; }
-        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0; margin-bottom: 20px; }
-        h2 { margin-bottom: 15px; color: #0f172a; font-size: 20px; border-bottom: 2px solid #ecfdf5; padding-bottom: 8px; }
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 15px; color: #475569; }
-        input, select, textarea { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; outline: none; }
-        input:focus, select:focus, textarea:focus { border-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2); }
+        body { background: linear-gradient(135deg, #f0fdf4 0%, #f1f5f9 50%, #e0f2fe 100%); color: var(--text-dark); display: flex; flex-direction: column; min-height: 100vh; }
+        
+        header { background: linear-gradient(135deg, #022c22 0%, #065f46 55%, #047857 100%); color: white; padding: 16px 24px; box-shadow: 0 6px 20px rgba(2, 44, 34, 0.2); border-bottom: 2px solid rgba(110, 231, 183, 0.3); }
+        .header-container { max-width: 1220px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo-area { display: flex; align-items: center; gap: 14px; }
+        .logo-img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #6ee7b7; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .logo-icon-default { background: linear-gradient(135deg, #10b981, #059669); width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
+        .clock-box { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); padding: 8px 18px; border-radius: 24px; font-size: 13px; font-weight: bold; border: 1px solid rgba(255,255,255,0.22); text-align: center; }
+        .user-info { background: rgba(2, 44, 34, 0.65); backdrop-filter: blur(8px); padding: 8px 18px; border-radius: 24px; display: flex; align-items: center; gap: 12px; font-size: 14px; border: 1px solid rgba(110, 231, 183, 0.25); }
+        .badge { background: linear-gradient(135deg, #a7f3d0, #6ee7b7); color: #064e3b; padding: 3px 10px; border-radius: 14px; font-weight: bold; font-size: 12px; }
+        
+        main { max-width: 1140px; width: 95%; margin: 28px auto; flex-grow: 1; }
+        .card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); padding: 28px; border-radius: 16px; box-shadow: var(--shadow-soft); border: 1px solid rgba(226, 232, 240, 0.9); margin-bottom: 24px; transition: transform 0.2s ease; }
+        h2 { margin-bottom: 18px; color: var(--primary-dark); font-size: 20px; border-bottom: 2px solid #d1fae5; padding-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; margin-bottom: 7px; font-size: 14px; color: #334155; }
+        input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background: #f8fafc; transition: all 0.2s ease; }
+        input:focus, select:focus, textarea:focus { border-color: #10b981; background: #ffffff; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15); }
         .phone-input, .id-input { dir: ltr; text-align: right; unicode-bidi: plaintext; }
-        .btn { background: #059669; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; display: inline-block; }
-        .btn:hover { background: #047857; }
-        .btn-blue { background: #2563eb; color: white; }
-        .btn-blue:hover { background: #1d4ed8; }
-        .btn-orange { background: #d97706; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
-        .btn-orange:hover { background: #b45309; }
-        .btn-red { background: #ef4444; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: bold; }
-        .btn-red:hover { background: #dc2626; }
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; }
-        .nav-bar { display: flex; gap: 10px; background: white; padding: 10px; border-radius: 10px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); margin-bottom: 20px; overflow-x: auto; }
-        .nav-btn { background: #f1f5f9; border: none; padding: 12px 18px; border-radius: 8px; font-weight: bold; color: #475569; cursor: pointer; white-space: nowrap; position: relative; font-size: 15px; }
-        .nav-btn.active { background: #059669; color: white; }
+        
+        .btn { background: linear-gradient(135deg, #059669, #047857); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px; display: inline-block; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); transition: all 0.2s ease; }
+        .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35); background: linear-gradient(135deg, #10b981, #059669); }
+        .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
+        .btn-blue:hover { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+        .btn-orange { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        
+        .nav-bar { display: flex; gap: 10px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); padding: 12px; border-radius: 14px; box-shadow: var(--shadow-soft); margin-bottom: 24px; overflow-x: auto; border: 1px solid #e2e8f0; }
+        .nav-btn { background: #f1f5f9; border: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; color: #475569; cursor: pointer; white-space: nowrap; position: relative; font-size: 14px; transition: all 0.2s ease; }
+        .nav-btn:hover { background: #e2e8f0; color: #0f172a; }
+        .nav-btn.active { background: linear-gradient(135deg, #059669, #047857); color: white; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); }
         .nav-badge { background-color: #ef4444; color: white; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; margin-right: 6px; display: inline-block; }
-        .queue-badge { background-color: #3b82f6; color: white; font-size: 12px; font-weight: bold; padding: 3px 8px; border-radius: 6px; margin-left: 5px; }
-        .stat-card { background: white; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0; text-align: center; }
-        .stat-number { font-size: 22px; font-weight: bold; margin-top: 5px; color: #059669; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { padding: 12px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
-        th { background: #f8fafc; color: #64748b; }
+        .queue-badge { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 8px; margin-left: 6px; }
+        
+        .stat-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); padding: 18px; border-radius: 14px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .stat-number { font-size: 24px; font-weight: bold; margin-top: 6px; color: #059669; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 10px; overflow: hidden; }
+        th, td { padding: 13px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f1f5f9; color: #334155; font-weight: 700; }
+        tr:hover td { background-color: #f8fafc; }
+        
         .hidden { display: none !important; }
-        .login-box { max-width: 400px; margin: 40px auto; }
-        .med-box { background: #f8fafc; padding: 15px; border-radius: 8px; border: 1px solid #e2e8f0; }
+        .login-box { max-width: 420px; margin: 45px auto; border-top: 5px solid #059669; }
+        .med-box { background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; }
         .search-container { position: relative; margin-bottom: 15px; }
-        .med-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: white; padding: 12px 16px; border-radius: 8px; border: 1px solid #cbd5e1; cursor: pointer; transition: 0.2s; user-select: none; font-size: 15px; font-weight: bold; }
-        .med-item:hover { border-color: #10b981; background: #f0fdf4; }
+        .med-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: white; padding: 12px 16px; border-radius: 10px; border: 1px solid #cbd5e1; cursor: pointer; transition: 0.2s; user-select: none; font-size: 15px; font-weight: bold; }
+        .med-item:hover { border-color: #10b981; background: #ecfdf5; }
         .med-item.out-of-stock { background: #fef2f2; border-color: #fca5a5; opacity: 0.7; }
         .med-item input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; }
         .med-qty-select { width: 70px; padding: 4px 6px; border-radius: 6px; border: 1px solid #10b981; font-weight: bold; font-size: 14px; background: #ecfdf5; color: #047857; text-align: center; }
-        .pharmacy-card { background: #ffffff; border: 2px solid #0284c7; padding: 18px; border-radius: 10px; margin-bottom: 15px; }
-        .notes-text { background: #f0f9ff; color: #0369a1; padding: 10px; border-radius: 6px; border-right: 4px solid #0284c7; font-size: 16px; font-weight: bold; margin-top: 8px; }
+        .pharmacy-card { background: #ffffff; border: 2px solid #0284c7; padding: 20px; border-radius: 14px; margin-bottom: 16px; box-shadow: var(--shadow-soft); }
+        .notes-text { background: #f0f9ff; color: #0369a1; padding: 12px; border-radius: 8px; border-right: 4px solid #0284c7; font-size: 16px; font-weight: bold; margin-top: 10px; }
+
+        @keyframes laserScan {
+            0% { top: 5%; }
+            100% { top: 92%; }
+        }
+
+        /* تصميم نافذة الواتساب الفخمة */
+        #wa-float-btn {
+            display: none;
+            position: fixed;
+            bottom: 26px;
+            left: 26px;
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(18, 140, 126, 0.45);
+            z-index: 9999;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 2px solid rgba(255,255,255,0.85);
+        }
+        #wa-float-btn:hover { transform: scale(1.07); box-shadow: 0 14px 30px rgba(18, 140, 126, 0.6); }
+
+        #wa-modal {
+            display: none;
+            position: fixed;
+            bottom: 102px;
+            left: 26px;
+            width: 390px;
+            max-width: 94vw;
+            height: 550px;
+            background: #efeae2;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            z-index: 9999;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        @keyframes pulseRing {
+            0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
+            70% { box-shadow: 0 0 0 14px rgba(37, 211, 102, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+        }
+        .ringing-pulse { animation: pulseRing 1.4s infinite; }
 
         @media print {
-            header, .nav-bar, .btn, .no-print, .btn-red, .btn-blue, .btn-orange { display: none !important; }
+            header, .nav-bar, .btn, .no-print, .btn-red, .btn-blue, .btn-orange, #wa-float-btn, #wa-modal { display: none !important; }
             body { background: white; }
             .card { box-shadow: none; border: none; }
         }
@@ -75,8 +152,8 @@
                     <div class="logo-icon-default">🏥</div>
                 </div>
                 <div>
-                    <h1 id="hospitalNameDisplay" style="font-size:20px; font-family:'Segoe UI', sans-serif;">Medicare</h1>
-                    <p style="font-size:11px; opacity: 0.8;">Real-time Cloud Database Management System</p>
+                    <h1 id="hospitalNameDisplay" style="font-size:22px; font-weight:800; letter-spacing:0.3px;">Medicare</h1>
+                    <p style="font-size:11px; color:#a7f3d0;">Real-time Cloud Healthcare Management System</p>
                 </div>
             </div>
 
@@ -87,8 +164,8 @@
             
             <div id="userInfo" class="user-info hidden">
                 <span id="userBadge" class="badge">مدير</span>
-                <span id="userName">المدير العام</span>
-                <button onclick="logout()" style="background:none; border:none; color:#fca5a5; cursor:pointer; font-size:12px; font-weight:bold;">خروج 🚪</button>
+                <span id="userName" style="font-weight:bold;">المدير العام</span>
+                <button onclick="logout()" style="background:rgba(239,68,68,0.2); border:1px solid rgba(252,165,165,0.4); padding:4px 10px; border-radius:12px; color:#fecaca; cursor:pointer; font-size:12px; font-weight:bold;">خروج 🚪</button>
             </div>
         </div>
     </header>
@@ -96,13 +173,13 @@
     <main>
         <!-- SCREEN 1: LOGIN -->
         <div id="screen-login" class="card login-box">
-            <div style="text-align:center; margin-bottom:20px;">
-                <div style="font-size:40px; margin-bottom:10px;">🔐</div>
-                <h2>تسجيل دخول النظام</h2>
-                <p style="font-size:12px; color:#64748b;">ادخل الحساب المعتمد لمتابعة العمل</p>
+            <div style="text-align:center; margin-bottom:22px;">
+                <div style="font-size:44px; margin-bottom:10px;">🔐</div>
+                <h2 style="justify-content:center; border:none;">تسجيل دخول النظام الطبي</h2>
+                <p style="font-size:13px; color:#64748b;">ادخل الحساب المعتمد لمتابعة العمل والتواصل الفوري</p>
             </div>
 
-            <div id="loginError" style="display:none; background:#fee2e2; color:#dc2626; padding:10px; border-radius:8px; font-size:13px; text-align:center; margin-bottom:15px; font-weight:bold;">
+            <div id="loginError" style="display:none; background:#fee2e2; color:#dc2626; padding:12px; border-radius:10px; font-size:13px; text-align:center; margin-bottom:15px; font-weight:bold;">
                 اسم المستخدم أو كلمة المرور غير صحيحة!
             </div>
 
@@ -115,7 +192,7 @@
                     <label>كلمة المرور</label>
                     <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required>
                 </div>
-                <button type="submit" id="loginBtn" class="btn" style="width:100%;">دخول للنظام 🚀</button>
+                <button type="submit" id="loginBtn" class="btn" style="width:100%; font-size:16px;">دخول للنظام 🚀</button>
             </form>
         </div>
 
@@ -300,21 +377,46 @@
             <hr style="margin:25px 0; border:0; border-top:1px dashed #cbd5e1;">
 
             <h2>📦 إدارة مخزن الأدوية وتسعيرها وتتبع الاستهلاك (الصيدلي)</h2>
+
+            <!-- زر تشغيل الماسح الضوئي الحي (سريع جداً نفس السوبر ماركت والصيدلية) -->
+            <div class="no-print" style="margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                <button type="button" onclick="toggleZXingScanner()" class="btn btn-blue" style="display:flex; align-items:center; gap:8px; font-size:15px;">
+                    🔫 تشغيل ماسح الكاميرا الحي (نفس الجوال)
+                </button>
+                <span id="scanner-status-msg" style="font-size:14px; font-weight:bold; color:#059669;"></span>
+            </div>
+
+            <!-- صندوق الماسح الضوئي مع شعاع ليزر متحرك -->
+            <div id="barcode-scanner-box" class="no-print" style="display:none; background:#090d16; padding:18px; border-radius:16px; margin-bottom:18px; text-align:center; border:2px solid #10b981; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
+                <div style="color:#6ee7b7; font-size:14px; font-weight:bold; margin-bottom:12px;">
+                    ⚡ مرّر باركود الدواء أو المنتج أمام الكاميرا — سيلتقطه ويظهر اسمه في جزء من الثانية
+                </div>
+                
+                <div style="position:relative; display:inline-block; width:100%; max-width:440px; border-radius:12px; overflow:hidden; border:3px solid #10b981; background:#000;">
+                    <video id="zxing-video" autoplay playsinline muted style="width:100%; display:block;"></video>
+                    <div style="position:absolute; top:22%; left:10%; right:10%; bottom:22%; border:2px dashed rgba(255,255,255,0.85); border-radius:10px; pointer-events:none;">
+                        <div style="position:absolute; left:0; right:0; height:3px; background:#ef4444; box-shadow:0 0 12px #ef4444, 0 0 20px #ef4444; animation:laserScan 1s infinite alternate ease-in-out;"></div>
+                    </div>
+                </div>
+                <br>
+                <button type="button" onclick="stopAllCameras()" class="btn-red" style="margin-top:14px; padding:8px 20px;">إيقاف الماسح ✖</button>
+            </div>
+
             <form onsubmit="addNewInventoryMed(event)" class="grid-3" style="background:#f8fafc; padding:15px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:15px;">
                 <div class="form-group">
-                    <label>اسم الدواء</label>
-                    <input type="text" id="newInventoryMedName" placeholder="اكتب اسم الدواء هنا..." required>
+                    <label>اسم الدواء (يظهر تلقائياً عند المسح)</label>
+                    <input type="text" id="newInventoryMedName" onchange="lookupBarcodeOnManualInput(this.value)" placeholder="امسح الباركود أو اكتب اسم الدواء..." required>
                 </div>
                 <div class="form-group">
-                    <label>السعر (شيكل ₪)</label>
+                    <label>الكمية المضافة للمخزن</label>
+                    <input type="number" min="1" id="newInventoryMedQty" placeholder="اكتب الكمية هنا..." required>
+                </div>
+                <div class="form-group">
+                    <label>سعر العلبة (شيكل ₪)</label>
                     <input type="number" min="1" id="newInventoryMedPrice" placeholder="اكتب السعر..." required>
                 </div>
-                <div class="form-group">
-                    <label>الكمية المتوفرة (العدد الإجمالي)</label>
-                    <input type="number" min="1" id="newInventoryMedQty" placeholder="اكتب الكمية..." required>
-                </div>
                 <div style="grid-column: span 3;">
-                    <button type="submit" id="addMedSubmitBtn" class="btn" style="width:100%;">إضافة الدواء للمخزن ولـ قائمة الطبيب</button>
+                    <button type="submit" id="addMedSubmitBtn" class="btn" style="width:100%;">حفظ الدواء والكمية في المخزن ✅</button>
                 </div>
             </form>
 
@@ -504,6 +606,55 @@
 
     </main>
 
+    <!-- زر الواتساب العائم للموظفين -->
+    <div id="wa-float-btn" onclick="toggleWhatsAppModal()" title="تواصل ومكالمات الموظفين المباشرة">
+        💬
+        <span id="wa-unread-badge" style="display:none; position:absolute; top:-4px; right:-4px; background:#ef4444; color:white; font-size:12px; font-weight:bold; min-width:23px; height:23px; border-radius:50%; align-items:center; justify-content:center; padding:0 5px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.3);">0</span>
+    </div>
+
+    <!-- نافذة المحادثة والمكالمات الصوتية المباشرة الفخمة -->
+    <div id="wa-modal">
+        <div style="background:linear-gradient(135deg, #022c22 0%, #075E54 100%); color:white; padding:14px 16px; display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div style="width:38px; height:38px; border-radius:50%; background:rgba(37, 211, 102, 0.25); border:1px solid #6ee7b7; display:flex; align-items:center; justify-content:center; font-size:18px;">🏥</div>
+                <div>
+                    <div style="font-weight:bold; font-size:15px;">تواصل العيادة المباشر</div>
+                    <div id="wa-call-status" style="font-size:11px; color:#6ee7b7;">● جاهز للمراسلة والمكالمات</div>
+                </div>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+                <button onclick="startVoiceCall()" title="مكالمة صوتية مباشرة" style="background:linear-gradient(135deg, #25D366, #16a34a); border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:16px; box-shadow:0 2px 8px rgba(0,0,0,0.25);">📞</button>
+                <button onclick="endVoiceCall()" id="wa-end-call-btn" title="إنهاء المكالمة" style="display:none; background:#ef4444; border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:14px;">✖</button>
+                <button onclick="toggleWhatsAppModal()" style="background:rgba(255,255,255,0.12); border:none; color:white; width:30px; height:30px; border-radius:50%; font-size:18px; cursor:pointer;">&times;</button>
+            </div>
+        </div>
+
+        <div style="background:#0f766e; padding:9px 14px; display:flex; align-items:center; gap:8px; color:white; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.15);">
+            <span style="font-weight:bold;">المستلم:</span>
+            <select id="wa-receiver-select" onchange="renderWhatsAppMessages()" style="flex:1; padding:6px 10px; border-radius:10px; border:none; font-size:13px; color:#0f172a; font-weight:bold; background:#f8fafc;">
+                <option value="الكل">📢 جميع الموظفين (مجموعة عامة)</option>
+            </select>
+        </div>
+
+        <!-- شريط المكالمة الواردة / الصادرة -->
+        <div id="wa-call-banner" style="display:none; background:linear-gradient(135deg, #fef08a, #fde047); color:#713f12; padding:12px; text-align:center; font-size:13px; font-weight:bold; border-bottom:1px solid #facc15; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+            <div id="wa-call-text" style="font-size:14px; margin-bottom:8px;">📞 جاري الاتصال...</div>
+            <div style="display:flex; justify-content:center; gap:12px;">
+                <button id="wa-answer-btn" onclick="answerIncomingCall()" style="display:none; background:linear-gradient(135deg, #16a34a, #15803d); color:white; border:none; padding:6px 18px; border-radius:20px; cursor:pointer; font-weight:bold; box-shadow:0 2px 8px rgba(22,163,74,0.4);">رد على المكالمة 📞</button>
+                <button onclick="endVoiceCall()" style="background:linear-gradient(135deg, #dc2626, #b91c1c); color:white; border:none; padding:6px 18px; border-radius:20px; cursor:pointer; font-weight:bold; box-shadow:0 2px 8px rgba(220,38,38,0.4);">إنهاء / رفض ✖</button>
+            </div>
+        </div>
+        <audio id="wa-remote-audio" autoplay playsinline></audio>
+
+        <div id="wa-messages-box" style="flex:1; padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; background:linear-gradient(180deg, #efeae2 0%, #e5ddd5 100%);"></div>
+
+        <div style="background:#f0f2f5; padding:10px; display:flex; align-items:center; gap:8px; border-top:1px solid #d1d5db;">
+            <input type="text" id="wa-msg-input" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendWhatsAppText()" style="flex:1; padding:10px 14px; border-radius:22px; border:1px solid #cbd5e1; font-size:14px; outline:none; background:white;">
+            <button id="wa-record-btn" onclick="toggleVoiceRecord()" title="تسجيل رسالة صوتية" style="background:linear-gradient(135deg, #008069, #065f46); color:white; border:none; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:16px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">🎤</button>
+            <button onclick="sendWhatsAppText()" title="إرسال الرسالة" style="background:linear-gradient(135deg, #25D366, #128C7E); color:white; border:none; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:16px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">➤</button>
+        </div>
+    </div>
+
     <script>
         const SUPABASE_URL = 'https://ookoogducpncijszgjys.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_uoWj7tjL5JSWpqg1SA7MUw_VKoJ-FI3';
@@ -573,7 +724,7 @@
         }
 
         function removeStoredLogo() {
-            if (confirm('هل أنت تأكد من حذف الشعار المحفوظ والعودة للأيقونة الافتراضية؟')) {
+            if (confirm('هل أنت متأكد من حذف الشعار المحفوظ والعودة للأيقونة الافتراضية؟')) {
                 localStorage.removeItem('clinic_hospital_logo');
                 renderStoredLogo();
                 alert('تم حذف الشعار واستعادة الأيقونة الافتراضية.');
@@ -636,7 +787,7 @@
         }
 
         function deleteDepartment(name) {
-            if(confirm(`هل أنت تأكد من حذف قسم (${name})؟`)) {
+            if(confirm(`هل أنت متأكد من حذف قسم (${name})؟`)) {
                 let depts = getStoredDepartments();
                 depts = depts.filter(d => d !== name);
                 saveDepartments(depts);
@@ -734,7 +885,7 @@
         }
 
         async function deleteInventoryMed(id) {
-            if (confirm('هل أنت تأكد من حذف هذا الدواء من المخزن؟')) {
+            if (confirm('هل أنت متأكد من حذف هذا الدواء من المخزن؟')) {
                 await db.from('inventory').delete().eq('id', id);
                 await syncCloudData();
             }
@@ -744,7 +895,10 @@
             const med = cloudInventory.find(i => i.id == id);
             if (!med) return;
 
-            const addQtyStr = prompt(`تعديل/تزويد مخزون دواء (${med.name}):\nالكمية المتبقية حالياً: [${med.qty} عبوة].\n\nأدخل الكمية الجديدة الإجمالية:`, med.qty);
+            const addQtyStr = prompt(`تعديل/تزويد مخزون دواء (${med.name}):
+الكمية المتبقية حالياً: [${med.qty} عبوة].
+
+أدخل الكمية الجديدة الإجمالية:`, med.qty);
             if (addQtyStr === null) return;
             const newQty = parseInt(addQtyStr);
 
@@ -771,7 +925,7 @@
 
         async function deleteUser(username) {
             if (username === 'admin') return alert('لا يمكن حذف حساب المدير الرئيسي!');
-            if (confirm(`هل أنت تأكد من حذف حساب (${username}) نهائياً من Supabase؟`)) {
+            if (confirm(`هل أنت متأكد من حذف حساب (${username}) نهائياً من Supabase؟`)) {
                 const { error } = await db.from('users').delete().eq('username', username);
                 if (error) {
                     alert('خطأ في حذف الحساب: ' + error.message);
@@ -834,6 +988,7 @@
                 document.getElementById('screen-login').classList.add('hidden');
                 document.getElementById('appNav').classList.remove('hidden');
                 document.getElementById('userInfo').classList.remove('hidden');
+                document.getElementById('wa-float-btn').style.display = 'flex';
 
                 document.getElementById('userName').innerText = foundUser.username;
                 document.getElementById('userBadge').innerText = foundUser.role || 'مستخدم';
@@ -851,6 +1006,8 @@
 
                 applyPermissions(baseRole);
                 switchTab(baseRole);
+                await populateEmployeesSelect();
+                initVoicePeer();
             } else {
                 errorBox.style.display = 'block';
             }
@@ -922,9 +1079,14 @@
         function logout() {
             currentUser = null;
             activeTabName = 'login';
+            stopAllCameras();
             document.getElementById('screen-login').classList.remove('hidden');
             document.getElementById('appNav').classList.add('hidden');
             document.getElementById('userInfo').classList.add('hidden');
+            document.getElementById('wa-float-btn').style.display = 'none';
+            document.getElementById('wa-modal').style.display = 'none';
+            endVoiceCall();
+            if (peer) { peer.destroy(); peer = null; }
             hideAllScreens();
         }
 
@@ -936,6 +1098,9 @@
         }
 
         function switchTab(tab) {
+            if (activeTabName === 'pharmacy' && tab !== 'pharmacy') {
+                stopAllCameras();
+            }
             hideAllScreens();
             activeTabName = tab;
             document.getElementById(`screen-${tab}`).classList.remove('hidden');
@@ -1031,7 +1196,8 @@
                 return;
             }
 
-            alert(`تم تسجيل المريض (${newPatient.name}) سحابياً بنجاح.\nرقم الدور: [${newPatient.queueNum}]`);
+            alert(`تم تسجيل المريض (${newPatient.name}) سحابياً بنجاح.
+رقم الدور: [${newPatient.queueNum}]`);
             e.target.reset();
             renderDepartmentsUI();
             await syncCloudData();
@@ -1068,7 +1234,7 @@
         }
 
         async function deletePatientByReception(id) {
-            if (confirm('هل أنت تأكد من حذف وإلغاء حجز هذا المريض سحابياً؟')) {
+            if (confirm('هل أنت متأكد من حذف وإلغاء حجز هذا المريض سحابياً؟')) {
                 await db.from('patients').delete().eq('id', id);
                 await syncCloudData();
             }
@@ -1111,7 +1277,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['\ufeff' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `قائمة_مرضى_الاستقبال_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1426,7 +1592,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['\ufeff' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `كشف_العمليات_والسجل_المالي_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1471,7 +1637,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['\ufeff' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `إحصائيات_الأطباء_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1551,7 +1717,7 @@
                 <td style="color:#2563eb;">${grandTotal} ₪</td>
             </tr></table>`;
 
-            const blob = new Blob(['\ufeff' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `تقرير_ملخص_حسابات_${currentHospName}.xls`;
@@ -1567,7 +1733,6 @@
             const finalAmount = parseFloat(document.getElementById('totalBillAmountInput').value) || 0;
             const selectedMethod = document.getElementById('payMethod').value;
 
-            // تحديث الحقول الموجودة فعلياً في جدول Supabase بدون إلحاق الحقول المفقودة
             const updatePayload = {
                 total: finalAmount,
                 payMethod: selectedMethod,
@@ -1582,9 +1747,7 @@
             }
 
             alert('تم تأكيد الدفع وتحويل المريض فوراً إلى الصيدلية! 🚀');
-
             document.getElementById('totalBillAmountInput').value = 0;
-
             await syncCloudData();
         }
 
@@ -1681,6 +1844,330 @@
             await syncCloudData();
         }
 
+        // ==========================================
+        // ماسح الباركود السريع الفوري (الأسطر + المربع DataMatrix + حفظ تلقائي + صوت مستمر)
+        // ==========================================
+        let isZxingRunning = false;
+        let scanLoopTimer = null;
+        let activeVideoStream = null;
+        let lastScannedCode = '';
+        let lastScanTime = 0;
+
+        function playScannerBeep() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(2400, ctx.currentTime);
+                gain.gain.setValueAtTime(0.4, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.12);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.12);
+            } catch (e) {}
+        }
+
+        function playSearchTickSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(1150, ctx.currentTime);
+                gain.gain.setValueAtTime(0.22, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.09);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.09);
+            } catch (e) {}
+        }
+
+        function stopAllCameras() {
+            isZxingRunning = false;
+            if (scanLoopTimer) {
+                clearInterval(scanLoopTimer);
+                scanLoopTimer = null;
+            }
+            if (activeVideoStream) {
+                try { activeVideoStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+                activeVideoStream = null;
+            }
+            const videoEl = document.getElementById('zxing-video');
+            if (videoEl) {
+                try { videoEl.pause(); } catch (e) {}
+                videoEl.srcObject = null;
+            }
+            const bBox = document.getElementById('barcode-scanner-box');
+            if (bBox) bBox.style.display = 'none';
+        }
+
+        async function toggleZXingScanner() {
+            const box = document.getElementById('barcode-scanner-box');
+            if (isZxingRunning) {
+                stopAllCameras();
+                return;
+            }
+            stopAllCameras();
+            box.style.display = 'block';
+            const statusMsg = document.getElementById('scanner-status-msg');
+            statusMsg.innerText = '⚡ جاري تشغيل الماسح المستمر...';
+
+            try {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoDevices = devices.filter(d => d.kind === 'videoinput');
+                
+                let stream = null;
+                if (videoDevices.length > 0) {
+                    for (const dev of videoDevices) {
+                        try {
+                            stream = await navigator.mediaDevices.getUserMedia({
+                                video: { deviceId: { exact: dev.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                                audio: false
+                            });
+                            if (stream) break;
+                        } catch (e) {}
+                    }
+                }
+                if (!stream) {
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+                }
+
+                activeVideoStream = stream;
+                const videoEl = document.getElementById('zxing-video');
+                videoEl.srcObject = activeVideoStream;
+                await videoEl.play();
+                isZxingRunning = true;
+                statusMsg.innerText = '⚡ الماسح نشط ومستمر — ارفع أي دواء (أسطر أو مربع) وسيحفظ تلقائياً';
+
+                let nativeDetector = ('BarcodeDetector' in window)
+                    ? new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'itf', 'upc_a', 'upc_e', 'data_matrix', 'qr_code', 'pdf417', 'aztec'] })
+                    : null;
+
+                const hints = new Map();
+                hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+                hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+                    ZXing.BarcodeFormat.DATA_MATRIX,
+                    ZXing.BarcodeFormat.EAN_13,
+                    ZXing.BarcodeFormat.EAN_8,
+                    ZXing.BarcodeFormat.CODE_128,
+                    ZXing.BarcodeFormat.CODE_39,
+                    ZXing.BarcodeFormat.UPC_A,
+                    ZXing.BarcodeFormat.UPC_E,
+                    ZXing.BarcodeFormat.QR_CODE,
+                    ZXing.BarcodeFormat.ITF,
+                    ZXing.BarcodeFormat.PDF_417
+                ]);
+                const zxingFallback = new ZXing.BrowserMultiFormatReader(hints);
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                let busyFrame = false;
+
+                scanLoopTimer = setInterval(async () => {
+                    if (!isZxingRunning || busyFrame || videoEl.readyState < 2) return;
+                    const w = videoEl.videoWidth;
+                    const h = videoEl.videoHeight;
+                    if (!w || !h) return;
+                    busyFrame = true;
+
+                    try {
+                        if (nativeDetector) {
+                            const codes = await nativeDetector.detect(videoEl);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                onBarcodeDetected(codes[0].rawValue);
+                                busyFrame = false;
+                                return;
+                            }
+                        }
+
+                        // دقة متوازنة لقراءة الباركود المربع DataMatrix والأسطر بدقة وسرعة
+                        const scale = Math.min(1, 720 / w);
+                        canvas.width = Math.round(w * scale);
+                        canvas.height = Math.round(h * scale);
+                        ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
+
+                        const img = new Image();
+                        img.src = canvas.toDataURL('image/jpeg', 0.85);
+                        await img.decode();
+                        const res = await zxingFallback.decodeFromImageElement(img);
+                        if (res && res.getText()) {
+                            onBarcodeDetected(res.getText());
+                        }
+                    } catch (e) {}
+                    busyFrame = false;
+                }, 90);
+
+            } catch (err) {
+                stopAllCameras();
+                statusMsg.innerText = '⚠️ تعذر فتح الكاميرا — تأكد من إغلاق أي برنامج آخر يستخدم الكاميرا.';
+            }
+        }
+
+        function onBarcodeDetected(rawText) {
+            if (!isZxingRunning) return;
+            const cleanCode = extractDrugCodeFromRaw(rawText.trim());
+            const now = Date.now();
+
+            // الكاميرا تبقى مفتوحة ومستمرة حتى ترفع الدواء التالي مباشرة
+            if (cleanCode && (cleanCode !== lastScannedCode || (now - lastScanTime) > 2500)) {
+                lastScannedCode = cleanCode;
+                lastScanTime = now;
+                playScannerBeep();
+                handleScannedDrugCode(cleanCode);
+            }
+        }
+
+        function extractDrugCodeFromRaw(raw) {
+            const cleaned = raw.replace(/[\x00-\x1F\x7F\r\n]/g, '').trim();
+            // استخراج رقم المنتج من الباركود المربع GS1 DataMatrix أو متعدد الأسطر
+            const gs1Match = cleaned.match(/\(?01\)?(\d{13,14})/);
+            if (gs1Match) {
+                return gs1Match[1];
+            }
+            const numMatch = cleaned.match(/(\d{8,14})/);
+            if (numMatch) {
+                return numMatch[1];
+            }
+            return cleaned.replace(/[\(\)]/g, '').trim();
+        }
+
+        function lookupBarcodeOnManualInput(val) {
+            const clean = val.trim();
+            if (/^\d{8,14}$/.test(clean)) handleScannedDrugCode(clean);
+        }
+
+        function fetchWithTimeout(url, ms = 2200) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), ms);
+            return fetch(url, { signal: controller.signal }).finally(() => clearTimeout(timer));
+        }
+
+        async function searchBarcodeOnline(code) {
+            const cacheKey = 'barcode_name_' + code;
+            const cached = localStorage.getItem(cacheKey);
+            if (cached) return cached;
+
+            const candidates = [code];
+            if (code.length === 14 && code.startsWith('0')) {
+                candidates.push(code.slice(1));
+            } else if (code.length === 13) {
+                candidates.push('0' + code);
+            }
+
+            const tasks = [];
+            for (const c of candidates) {
+                // 1. قواعد بيانات OpenFacts (منتجات، أغذية، تجميل)
+                [
+                    `https://world.openproductsfacts.org/api/v0/product/${encodeURIComponent(c)}.json`,
+                    `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(c)}.json`,
+                    `https://world.openbeautyfacts.org/api/v0/product/${encodeURIComponent(c)}.json`
+                ].forEach(url => {
+                    tasks.push((async () => {
+                        const res = await fetchWithTimeout(url, 2200);
+                        const data = await res.json();
+                        if (data && data.status === 1 && data.product) {
+                            const name = data.product.product_name_ar || data.product.product_name || data.product.generic_name;
+                            if (name && name.trim()) return name.trim();
+                        }
+                        throw new Error('not_found');
+                    })());
+                });
+
+                // 2. قاعدة بيانات الأدوية العالمية OpenFDA
+                const ndcClean = c.replace(/^0+/, '');
+                tasks.push((async () => {
+                    const res = await fetchWithTimeout(`https://api.fda.gov/drug/ndc.json?search=package_ndc:"${encodeURIComponent(ndcClean)}"+OR+product_ndc:"${encodeURIComponent(ndcClean)}"&limit=1`, 2200);
+                    const data = await res.json();
+                    if (data && data.results && data.results.length > 0) {
+                        const drug = data.results[0];
+                        const drugName = drug.brand_name || drug.generic_name;
+                        if (drugName && drugName.trim()) return drugName.trim();
+                    }
+                    throw new Error('not_found');
+                })());
+
+                // 3. قاعدة بيانات UPCitemdb للأدوية والمنتجات
+                tasks.push((async () => {
+                    const res = await fetchWithTimeout(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(c)}`, 2200);
+                    const data = await res.json();
+                    if (data && data.items && data.items.length > 0 && data.items[0].title) {
+                        return data.items[0].title.trim();
+                    }
+                    throw new Error('not_found');
+                })());
+            }
+
+            try {
+                const firstFound = await Promise.any(tasks);
+                if (firstFound) {
+                    localStorage.setItem(cacheKey, firstFound);
+                    return firstFound;
+                }
+            } catch (e) {}
+
+            return '';
+        }
+
+        async function handleScannedDrugCode(code) {
+            const statusMsg = document.getElementById('scanner-status-msg');
+            const nameInput = document.getElementById('newInventoryMedName');
+            const qtyInput = document.getElementById('newInventoryMedQty');
+            const priceInput = document.getElementById('newInventoryMedPrice');
+
+            const shortCode = (code.length === 14 && code.startsWith('0')) ? code.slice(1) : code;
+            const cachedName = localStorage.getItem('barcode_name_' + code) || localStorage.getItem('barcode_name_' + shortCode);
+
+            const existingMed = cloudInventory.find(m =>
+                m.name.includes(code) || m.name.includes(shortCode) || (cachedName && m.name.toLowerCase() === cachedName.toLowerCase())
+            );
+
+            // إذا كان الدواء موجوداً بالمخزن -> يحفظ تلقائياً (+1) مع صوت بدون ما تضغط أي زر
+            if (existingMed) {
+                const newQty = (parseInt(existingMed.qty) || 0) + 1;
+                nameInput.value = existingMed.name;
+                priceInput.value = existingMed.price;
+                qtyInput.value = 1;
+                playSearchTickSound();
+                statusMsg.innerText = `🔊 جاري الحفظ التلقائي (+1) لـ (${existingMed.name})...`;
+
+                const { error } = await db.from('inventory').update({ qty: newQty }).eq('id', existingMed.id);
+                if (!error) {
+                    playScannerBeep();
+                    statusMsg.innerText = `✅ تم الحفظ التلقائي! (${existingMed.name}) — الرصيد الآن: ${newQty} | ارفع المنتج التالي`;
+                    await syncCloudData();
+                }
+                return;
+            }
+
+            // صوت أثناء البحث عن اسم الدواء الجديد
+            playSearchTickSound();
+            statusMsg.innerText = `🔊 جاري البحث بالصوت عن اسم الدواء (${shortCode})...`;
+            nameInput.value = '';
+
+            const detectedName = await searchBarcodeOnline(code);
+
+            if (detectedName) {
+                playScannerBeep();
+                nameInput.value = detectedName;
+                statusMsg.innerText = `✅ تم جلب الاسم: (${detectedName}) — اكتب السعر والكمية ثم احفظ (وسيحفظ تلقائياً بعدها)`;
+                qtyInput.value = 1;
+                priceInput.focus();
+            } else {
+                playSearchTickSound();
+                nameInput.value = '';
+                nameInput.placeholder = `اكتب اسم الدواء (${shortCode})...`;
+                statusMsg.innerText = `⚠️ الدواء غير مسجل عالمياً (${shortCode}) — اكتب اسمه وسعره مرة واحدة وسيحفظ تلقائياً في كل مرة قادمة`;
+                nameInput.focus();
+            }
+        }
+
         async function addNewInventoryMed(e) {
             e.preventDefault();
             const submitBtn = document.getElementById('addMedSubmitBtn');
@@ -1699,9 +2186,19 @@
             submitBtn.innerText = 'جاري التخزين السحابي... ⏳';
             submitBtn.disabled = true;
 
-            const { error } = await db.from('inventory').insert([{ name: name, price: price, qty: qty }]);
+            const existing = cloudInventory.find(m => m.name.toLowerCase() === name.toLowerCase());
+            let error = null;
 
-            submitBtn.innerText = 'إضافة الدواء للمخزن ولـ قائمة الطبيب';
+            if (existing) {
+                const newTotalQty = (parseInt(existing.qty) || 0) + qty;
+                const res = await db.from('inventory').update({ qty: newTotalQty, price: price }).eq('id', existing.id);
+                error = res.error;
+            } else {
+                const res = await db.from('inventory').insert([{ name: name, price: price, qty: qty }]);
+                error = res.error;
+            }
+
+            submitBtn.innerText = 'حفظ الدواء والكمية في المخزن ✅';
             submitBtn.disabled = false;
 
             if (error) {
@@ -1709,9 +2206,18 @@
                 return;
             }
 
+            if (lastScannedCode) {
+                localStorage.setItem('barcode_name_' + lastScannedCode, name);
+                const shortC = (lastScannedCode.length === 14 && lastScannedCode.startsWith('0')) ? lastScannedCode.slice(1) : lastScannedCode;
+                localStorage.setItem('barcode_name_' + shortC, name);
+            }
+
             e.target.reset();
+            nameInput.placeholder = 'امسح الباركود أو اكتب اسم الدواء...';
+            const statusMsg = document.getElementById('scanner-status-msg');
+            if (statusMsg) statusMsg.innerText = `✅ تم حفظ (${name}) — الكاميرا ما زالت مفتوحة، ارفع المنتج التالي`;
+            playScannerBeep();
             await syncCloudData();
-            alert(`تم حفظ دواء (${name}) سحابياً وتعميمه على كافة الأجهزة بنجاح! 🚀`);
         }
 
         function renderInventoryTable() {
@@ -1827,7 +2333,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['\ufeff' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `تقرير_مخزن_${currentHospName}_${todayStr}.xls`;
@@ -1911,7 +2417,7 @@
         }
 
         async function clearAllDataPermanently() {
-            if(confirm('هل أنت تأكد من تفريغ ومسح السجل السحابي التراكمي كاملاً لجدول المرضى؟')) {
+            if(confirm('هل أنت متأكد من تفريغ ومسح السجل السحابي التراكمي كاملاً لجدول المرضى؟')) {
                 await db.from('patients').delete().neq('id', 0);
                 await syncCloudData();
                 alert('تم تفريغ السجل والبدء بإنشاء بيانات جديدة بنجاح!');
@@ -1980,6 +2486,416 @@
             `).join('');
         }
 
+        // ==========================================
+        // نظام الدردشة والصوت والمكالمات المباشرة (WhatsApp Luxury Edition)
+        // ==========================================
+        let waMessages = [];
+        let lastKnownMsgId = null;
+        let unreadWaCount = 0;
+        let usersRoleMap = {};
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let peer = null;
+        let currentCall = null;
+        let localStream = null;
+        let ringtoneInterval = null;
+
+        function getMyChatName() {
+            return (currentUser && currentUser.username) ? currentUser.username : 'موظف';
+        }
+
+        function formatUserWithRole(username) {
+            if (!username) return 'موظف';
+            if (username === 'admin') return `${username} (المدير العام)`;
+            const role = usersRoleMap[username];
+            return role ? `${username} (${role})` : username;
+        }
+
+        function playIncomingMsgSound() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const tones = [880, 1174.66];
+                tones.forEach((freq, i) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.14);
+                    gain.gain.setValueAtTime(0.45, ctx.currentTime + i * 0.14);
+                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(ctx.currentTime + i * 0.14);
+                    osc.stop(ctx.currentTime + i * 0.14 + 0.35);
+                });
+            } catch (e) {}
+        }
+
+        function startWhatsAppRingtone() {
+            stopWhatsAppRingtone();
+            const playOneRing = () => {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    const ctx = new AudioCtx();
+                    const pattern = [659.25, 830.61, 987.77, 830.61];
+                    pattern.forEach((freq, idx) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
+                        gain.gain.setValueAtTime(0.32, ctx.currentTime + idx * 0.16);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + 0.25);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + idx * 0.16);
+                        osc.stop(ctx.currentTime + idx * 0.16 + 0.25);
+                    });
+                } catch (e) {}
+            };
+            playOneRing();
+            ringtoneInterval = setInterval(playOneRing, 2400);
+        }
+
+        function stopWhatsAppRingtone() {
+            if (ringtoneInterval) {
+                clearInterval(ringtoneInterval);
+                ringtoneInterval = null;
+            }
+        }
+
+        function updateUnreadBadge() {
+            const badge = document.getElementById('wa-unread-badge');
+            const floatBtn = document.getElementById('wa-float-btn');
+            if (!badge || !floatBtn) return;
+            if (unreadWaCount > 0) {
+                badge.innerText = unreadWaCount;
+                badge.style.display = 'flex';
+                floatBtn.classList.add('ringing-pulse');
+            } else {
+                badge.style.display = 'none';
+                floatBtn.classList.remove('ringing-pulse');
+            }
+        }
+
+        async function toggleWhatsAppModal() {
+            const modal = document.getElementById('wa-modal');
+            const isHidden = modal.style.display === 'none' || modal.style.display === '';
+            modal.style.display = isHidden ? 'flex' : 'none';
+            if (isHidden) {
+                unreadWaCount = 0;
+                updateUnreadBadge();
+                await populateEmployeesSelect();
+                await loadWhatsAppMessages();
+                initVoicePeer();
+            }
+        }
+
+        async function populateEmployeesSelect() {
+            const select = document.getElementById('wa-receiver-select');
+            const currentVal = select.value;
+            const me = getMyChatName();
+            const allUsers = await fetchCloudUsers();
+
+            let options = '<option value="الكل">📢 جميع الموظفين (مجموعة عامة)</option>';
+            allUsers.forEach(u => {
+                usersRoleMap[u.username] = u.role || u.dept || 'موظف';
+                if (u.username !== me) {
+                    const roleLabel = u.username === 'admin' ? 'المدير العام' : (u.role || u.dept || 'موظف');
+                    options += `<option value="${u.username}">👤 ${u.username} — (${roleLabel})</option>`;
+                }
+            });
+            select.innerHTML = options;
+            if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
+                select.value = currentVal;
+            }
+        }
+
+        async function loadWhatsAppMessages() {
+            if (!currentUser) return;
+            const { data, error } = await db
+                .from('messages')
+                .select('*')
+                .order('created_at', { ascending: true })
+                .limit(100);
+
+            if (!error && data) {
+                const me = getMyChatName();
+                const isModalOpen = document.getElementById('wa-modal').style.display === 'flex';
+
+                if (data.length > 0) {
+                    const latestMsg = data[data.length - 1];
+                    if (lastKnownMsgId !== null && latestMsg.id !== lastKnownMsgId) {
+                        const isForMe = (latestMsg.receiver_name === me || latestMsg.receiver_name === 'الكل' || !latestMsg.receiver_name);
+                        if (latestMsg.sender_name !== me && isForMe) {
+                            playIncomingMsgSound();
+                            if (!isModalOpen) {
+                                unreadWaCount++;
+                                updateUnreadBadge();
+                            } else if (latestMsg.receiver_name === me) {
+                                const sel = document.getElementById('wa-receiver-select');
+                                if (sel && sel.value !== latestMsg.sender_name) {
+                                    sel.value = latestMsg.sender_name;
+                                }
+                            }
+                        }
+                    }
+                    lastKnownMsgId = latestMsg.id;
+                } else if (lastKnownMsgId === null) {
+                    lastKnownMsgId = 0;
+                }
+
+                waMessages = data;
+                if (isModalOpen) {
+                    renderWhatsAppMessages();
+                }
+            }
+        }
+
+        function renderWhatsAppMessages() {
+            const box = document.getElementById('wa-messages-box');
+            const me = getMyChatName();
+            const target = document.getElementById('wa-receiver-select').value;
+
+            const filtered = waMessages.filter(m => {
+                const rec = m.receiver_name || 'الكل';
+                if (target === 'الكل') return rec === 'الكل';
+                return (m.sender_name === me && rec === target) || (m.sender_name === target && rec === me);
+            });
+
+            if (filtered.length === 0) {
+                box.innerHTML = '<div style="text-align:center; color:#64748b; font-size:13px; margin-top:45px; background:rgba(255,255,255,0.7); padding:10px; border-radius:12px;">لا توجد رسائل بعد. ابدأ المراسلة أو المكالمة الصوتية الآن!</div>';
+                return;
+            }
+
+            box.innerHTML = filtered.map(m => {
+                const isMine = m.sender_name === me;
+                const align = isMine ? 'flex-end' : 'flex-start';
+                const bg = isMine ? '#d9fdd3' : '#ffffff';
+                const time = new Date(m.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+                const senderLabel = formatUserWithRole(m.sender_name);
+                const content = m.audio_url
+                    ? `<audio controls src="${m.audio_url}" style="width:220px; height:36px; margin-top:4px;"></audio>`
+                    : `<div style="font-size:14px; color:#111b21; word-break:break-word; line-height:1.45;">${m.message || ''}</div>`;
+
+                return `
+                    <div style="align-self:${align}; background:${bg}; padding:8px 12px; border-radius:12px; max-width:84%; box-shadow:0 1px 3px rgba(0,0,0,0.12);">
+                        <div style="font-size:11px; font-weight:bold; color:#075E54; margin-bottom:3px;">${senderLabel}</div>
+                        ${content}
+                        <div style="font-size:10px; color:#667781; text-align:left; margin-top:4px;">${time} ${isMine ? '✓✓' : ''}</div>
+                    </div>
+                `;
+            }).join('');
+            box.scrollTop = box.scrollHeight;
+        }
+
+        async function sendWhatsAppText() {
+            const input = document.getElementById('wa-msg-input');
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = '';
+            const receiver = document.getElementById('wa-receiver-select').value;
+            const { error } = await db.from('messages').insert([{
+                sender_name: getMyChatName(),
+                receiver_name: receiver,
+                message: text,
+                msg_type: 'text'
+            }]);
+            if (error) {
+                alert('خطأ في إرسال الرسالة: ' + error.message);
+            } else {
+                await loadWhatsAppMessages();
+            }
+        }
+
+        async function toggleVoiceRecord() {
+            const btn = document.getElementById('wa-record-btn');
+
+            if (!isRecording) {
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+                    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+                    mediaRecorder.onstop = async () => {
+                        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+                        const fileName = `voice_${Date.now()}.webm`;
+                        const { error: upErr } = await db.storage.from('voice_notes').upload(fileName, blob);
+                        if (upErr) {
+                            alert('خطأ في رفع الصوت: ' + upErr.message);
+                        } else {
+                            const { data: urlData } = db.storage.from('voice_notes').getPublicUrl(fileName);
+                            await db.from('messages').insert([{
+                                sender_name: getMyChatName(),
+                                receiver_name: document.getElementById('wa-receiver-select').value,
+                                audio_url: urlData.publicUrl,
+                                msg_type: 'audio'
+                            }]);
+                            await loadWhatsAppMessages();
+                        }
+                        stream.getTracks().forEach(t => t.stop());
+                    };
+                    mediaRecorder.start();
+                    isRecording = true;
+                    btn.style.background = '#ef4444';
+                    btn.innerText = '⏹';
+                } catch (err) {
+                    alert('يرجى السماح للمتصفح بالوصول إلى الميكروفون للتسجيل الصوتي.');
+                }
+            } else {
+                mediaRecorder.stop();
+                isRecording = false;
+                btn.style.background = 'linear-gradient(135deg, #008069, #065f46)';
+                btn.innerText = '🎤';
+            }
+        }
+
+        function makePeerId(username) {
+            return 'medicare_emp_' + btoa(unescape(encodeURIComponent(username))).replace(/[^a-zA-Z0-9]/g, '');
+        }
+
+        function initVoicePeer(forceRecreate = false) {
+            if (!currentUser) return;
+            if (peer && !peer.destroyed && !forceRecreate) return;
+            if (peer) {
+                try { peer.destroy(); } catch (e) {}
+                peer = null;
+            }
+
+            const cleanId = makePeerId(getMyChatName());
+            peer = new Peer(cleanId, { debug: 0 });
+
+            peer.on('call', call => {
+                if (currentCall) {
+                    try { currentCall.close(); } catch (e) {}
+                }
+                currentCall = call;
+                let callerName = 'موظف';
+                try {
+                    callerName = call.metadata && call.metadata.caller ? call.metadata.caller : 'زميل عمل';
+                } catch (e) {}
+
+                startWhatsAppRingtone();
+                document.getElementById('wa-modal').style.display = 'flex';
+                document.getElementById('wa-call-banner').style.display = 'block';
+                document.getElementById('wa-call-text').innerText = `📞 مكالمة صوتية واردة من: ${formatUserWithRole(callerName)}`;
+                document.getElementById('wa-answer-btn').style.display = 'inline-block';
+                document.getElementById('wa-call-status').innerText = '🔔 مكالمة واردة...';
+
+                const sel = document.getElementById('wa-receiver-select');
+                if (sel && Array.from(sel.options).some(o => o.value === callerName)) {
+                    sel.value = callerName;
+                    renderWhatsAppMessages();
+                }
+
+                call.on('close', () => resetCallStateOnly());
+                call.on('error', () => resetCallStateOnly());
+            });
+
+            peer.on('disconnected', () => {
+                if (peer && !peer.destroyed) {
+                    try { peer.reconnect(); } catch (e) {}
+                }
+            });
+        }
+
+        async function startVoiceCall() {
+            const target = document.getElementById('wa-receiver-select').value;
+            if (target === 'الكل') {
+                alert('اختر موظفاً محدداً من القائمة أعلاه (مثل المحاسب أو الطبيب) للاتصال به صوتياً.');
+                return;
+            }
+            if (!peer || peer.destroyed || peer.disconnected) {
+                initVoicePeer(true);
+            }
+            try {
+                if (localStream) {
+                    localStream.getTracks().forEach(t => t.stop());
+                }
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const targetId = makePeerId(target);
+
+                startWhatsAppRingtone();
+                document.getElementById('wa-call-banner').style.display = 'block';
+                document.getElementById('wa-call-text').innerText = `📞 جاري الرنين على ${formatUserWithRole(target)}...`;
+                document.getElementById('wa-answer-btn').style.display = 'none';
+                document.getElementById('wa-end-call-btn').style.display = 'inline-block';
+                document.getElementById('wa-call-status').innerText = '📞 جاري الاتصال...';
+
+                currentCall = peer.call(targetId, localStream, { metadata: { caller: getMyChatName() } });
+                currentCall.on('stream', remoteStream => {
+                    stopWhatsAppRingtone();
+                    document.getElementById('wa-call-text').innerText = `🟢 متصل صوتياً الآن مع ${formatUserWithRole(target)}`;
+                    document.getElementById('wa-call-status').innerText = '🟢 في مكالمة صوتية';
+                    const remoteAudio = document.getElementById('wa-remote-audio');
+                    remoteAudio.srcObject = remoteStream;
+                    remoteAudio.play().catch(() => {});
+                });
+                currentCall.on('close', () => resetCallStateOnly());
+                currentCall.on('error', () => resetCallStateOnly());
+            } catch (e) {
+                stopWhatsAppRingtone();
+                alert('يرجى السماح للمتصفح بالوصول للميكروفون لإجراء المكالمة.');
+            }
+        }
+
+        async function answerIncomingCall() {
+            if (!currentCall) return;
+            stopWhatsAppRingtone();
+            try {
+                if (localStream) {
+                    localStream.getTracks().forEach(t => t.stop());
+                }
+                localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                currentCall.answer(localStream);
+                document.getElementById('wa-answer-btn').style.display = 'none';
+                document.getElementById('wa-end-call-btn').style.display = 'inline-block';
+                document.getElementById('wa-call-text').innerText = '🟢 المكالمة الصوتية جارية الآن...';
+                document.getElementById('wa-call-status').innerText = '🟢 في مكالمة صوتية';
+                currentCall.on('stream', remoteStream => {
+                    const remoteAudio = document.getElementById('wa-remote-audio');
+                    remoteAudio.srcObject = remoteStream;
+                    remoteAudio.play().catch(() => {});
+                });
+                currentCall.on('close', () => resetCallStateOnly());
+                currentCall.on('error', () => resetCallStateOnly());
+            } catch (e) {
+                alert('يرجى السماح للمتصفح بالوصول للميكروفون للرد على المكالمة.');
+            }
+        }
+
+        function resetCallStateOnly() {
+            stopWhatsAppRingtone();
+            if (localStream) {
+                localStream.getTracks().forEach(t => t.stop());
+                localStream = null;
+            }
+            const remoteAudio = document.getElementById('wa-remote-audio');
+            if (remoteAudio) {
+                remoteAudio.pause();
+                remoteAudio.srcObject = null;
+            }
+            currentCall = null;
+            document.getElementById('wa-call-banner').style.display = 'none';
+            document.getElementById('wa-end-call-btn').style.display = 'none';
+            document.getElementById('wa-answer-btn').style.display = 'none';
+            document.getElementById('wa-call-status').innerText = '● جاهز للمراسلة والمكالمات';
+
+            setTimeout(() => {
+                if (currentUser) initVoicePeer(true);
+            }, 800);
+        }
+
+        function endVoiceCall() {
+            if (currentCall) {
+                try { currentCall.close(); } catch (e) {}
+            }
+            resetCallStateOnly();
+        }
+
         setHospitalNameDisplay();
         renderDepartmentsUI();
         syncCloudData();
@@ -1987,8 +2903,9 @@
         setInterval(function() {
             if (currentUser && activeTabName !== 'login') {
                 syncCloudData();
+                loadWhatsAppMessages();
             }
-        }, 4000);
+        }, 2500);
     </script>
 </body>
 </html>
