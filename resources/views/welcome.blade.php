@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#065f46">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <title>Medicare System</title>
     <!-- مكتبة الربط السحابي Supabase -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -22,103 +24,98 @@
             --text-muted: #64748b;
             --border-color: #e2e8f0;
             --shadow-soft: 0 10px 25px -5px rgba(15, 23, 42, 0.06), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
-            --shadow-luxury: 0 20px 35px -10px rgba(6, 95, 70, 0.22);
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { background: linear-gradient(135deg, #f0fdf4 0%, #f1f5f9 50%, #e0f2fe 100%); color: var(--text-dark); display: flex; flex-direction: column; min-height: 100vh; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; -webkit-tap-highlight-color: transparent; }
+        body { background: linear-gradient(135deg, #f0fdf4 0%, #f1f5f9 50%, #e0f2fe 100%); color: var(--text-dark); display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
         
-        header { background: linear-gradient(135deg, #022c22 0%, #065f46 55%, #047857 100%); color: white; padding: 16px 24px; box-shadow: 0 6px 20px rgba(2, 44, 34, 0.2); border-bottom: 2px solid rgba(110, 231, 183, 0.3); }
-        .header-container { max-width: 1220px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-        .logo-area { display: flex; align-items: center; gap: 14px; }
-        .logo-img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid #6ee7b7; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
-        .logo-icon-default { background: linear-gradient(135deg, #10b981, #059669); width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
-        .clock-box { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); padding: 8px 18px; border-radius: 24px; font-size: 13px; font-weight: bold; border: 1px solid rgba(255,255,255,0.22); text-align: center; }
-        .user-info { background: rgba(2, 44, 34, 0.65); backdrop-filter: blur(8px); padding: 8px 18px; border-radius: 24px; display: flex; align-items: center; gap: 12px; font-size: 14px; border: 1px solid rgba(110, 231, 183, 0.25); }
-        .badge { background: linear-gradient(135deg, #a7f3d0, #6ee7b7); color: #064e3b; padding: 3px 10px; border-radius: 14px; font-weight: bold; font-size: 12px; }
+        header { background: linear-gradient(135deg, #022c22 0%, #065f46 55%, #047857 100%); color: white; padding: 14px 16px; box-shadow: 0 6px 20px rgba(2, 44, 34, 0.2); border-bottom: 2px solid rgba(110, 231, 183, 0.3); }
+        .header-container { max-width: 1220px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid #6ee7b7; background: white; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .logo-icon-default { background: linear-gradient(135deg, #10b981, #059669); width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4); }
+        .clock-box { background: rgba(255, 255, 255, 0.12); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; border: 1px solid rgba(255,255,255,0.22); text-align: center; }
+        .user-info { background: rgba(2, 44, 34, 0.65); backdrop-filter: blur(8px); padding: 6px 14px; border-radius: 20px; display: flex; align-items: center; gap: 8px; font-size: 13px; border: 1px solid rgba(110, 231, 183, 0.25); }
+        .badge { background: linear-gradient(135deg, #a7f3d0, #6ee7b7); color: #064e3b; padding: 3px 10px; border-radius: 14px; font-weight: bold; font-size: 12px; white-space: nowrap; }
         
-        main { max-width: 1140px; width: 95%; margin: 28px auto; flex-grow: 1; }
-        .card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); padding: 28px; border-radius: 16px; box-shadow: var(--shadow-soft); border: 1px solid rgba(226, 232, 240, 0.9); margin-bottom: 24px; transition: transform 0.2s ease; }
-        h2 { margin-bottom: 18px; color: var(--primary-dark); font-size: 20px; border-bottom: 2px solid #d1fae5; padding-bottom: 10px; display: flex; align-items: center; gap: 8px; }
-        .form-group { margin-bottom: 16px; }
-        label { display: block; font-weight: 600; margin-bottom: 7px; font-size: 14px; color: #334155; }
-        input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 15px; outline: none; background: #f8fafc; transition: all 0.2s ease; }
-        input:focus, select:focus, textarea:focus { border-color: #10b981; background: #ffffff; box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15); }
+        main { max-width: 1140px; width: 96%; margin: 18px auto; flex-grow: 1; }
+        .card { background: rgba(255, 255, 255, 0.97); padding: 20px; border-radius: 16px; box-shadow: var(--shadow-soft); border: 1px solid rgba(226, 232, 240, 0.9); margin-bottom: 20px; }
+        h2 { margin-bottom: 16px; color: var(--primary-dark); font-size: 18px; border-bottom: 2px solid #d1fae5; padding-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; color: #334155; }
+        input, select, textarea { width: 100%; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 16px; outline: none; background: #f8fafc; transition: border-color 0.2s ease; }
+        input:focus, select:focus, textarea:focus { border-color: #10b981; background: #ffffff; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
         .phone-input, .id-input { dir: ltr; text-align: right; unicode-bidi: plaintext; }
         
-        .btn { background: linear-gradient(135deg, #059669, #047857); color: white; border: none; padding: 12px 24px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px; display: inline-block; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); transition: all 0.2s ease; }
-        .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35); background: linear-gradient(135deg, #10b981, #059669); }
+        .btn { background: linear-gradient(135deg, #059669, #047857); color: white; border: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25); transition: transform 0.15s ease; touch-action: manipulation; }
+        .btn:active { transform: scale(0.98); }
         .btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); color: white; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25); }
-        .btn-blue:hover { background: linear-gradient(135deg, #3b82f6, #2563eb); }
-        .btn-orange { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
-        .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .btn-orange { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
+        .btn-red { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; border: none; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: bold; }
         
-        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
         
-        .nav-bar { display: flex; gap: 10px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); padding: 12px; border-radius: 14px; box-shadow: var(--shadow-soft); margin-bottom: 24px; overflow-x: auto; border: 1px solid #e2e8f0; }
-        .nav-btn { background: #f1f5f9; border: none; padding: 12px 20px; border-radius: 10px; font-weight: bold; color: #475569; cursor: pointer; white-space: nowrap; position: relative; font-size: 14px; transition: all 0.2s ease; }
-        .nav-btn:hover { background: #e2e8f0; color: #0f172a; }
+        .nav-bar { display: flex; gap: 8px; background: rgba(255, 255, 255, 0.95); padding: 10px; border-radius: 14px; box-shadow: var(--shadow-soft); margin-bottom: 18px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #e2e8f0; }
+        .nav-btn { background: #f1f5f9; border: none; padding: 11px 16px; border-radius: 10px; font-weight: bold; color: #475569; cursor: pointer; white-space: nowrap; position: relative; font-size: 14px; flex-shrink: 0; }
         .nav-btn.active { background: linear-gradient(135deg, #059669, #047857); color: white; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3); }
-        .nav-badge { background-color: #ef4444; color: white; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; margin-right: 6px; display: inline-block; }
+        .nav-badge { background-color: #ef4444; color: white; font-size: 11px; font-weight: bold; padding: 2px 7px; border-radius: 10px; margin-right: 5px; display: inline-block; }
         .queue-badge { background: linear-gradient(135deg, #3b82f6, #2563eb); color: white; font-size: 12px; font-weight: bold; padding: 4px 10px; border-radius: 8px; margin-left: 6px; }
         
-        .stat-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); padding: 18px; border-radius: 14px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
-        .stat-number { font-size: 24px; font-weight: bold; margin-top: 6px; color: #059669; }
+        .stat-card { background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%); padding: 14px; border-radius: 14px; border: 1px solid #e2e8f0; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.03); }
+        .stat-number { font-size: 21px; font-weight: bold; margin-top: 6px; color: #059669; }
         
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; border-radius: 10px; overflow: hidden; }
-        th, td { padding: 13px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
-        th { background: #f1f5f9; color: #334155; font-weight: 700; }
-        tr:hover td { background-color: #f8fafc; }
+        .table-responsive { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; border: 1px solid #e2e8f0; margin-top: 12px; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th, td { padding: 12px 10px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f1f5f9; color: #334155; font-weight: 700; white-space: nowrap; }
         
         .hidden { display: none !important; }
-        .login-box { max-width: 420px; margin: 45px auto; border-top: 5px solid #059669; }
-        .med-box { background: #f8fafc; padding: 16px; border-radius: 12px; border: 1px solid #e2e8f0; }
-        .search-container { position: relative; margin-bottom: 15px; }
-        .med-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: white; padding: 12px 16px; border-radius: 10px; border: 1px solid #cbd5e1; cursor: pointer; transition: 0.2s; user-select: none; font-size: 15px; font-weight: bold; }
-        .med-item:hover { border-color: #10b981; background: #ecfdf5; }
+        .login-box { max-width: 420px; margin: 30px auto; border-top: 5px solid #059669; }
+        .med-box { background: #f8fafc; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; }
+        .search-container { position: relative; margin-bottom: 14px; }
+        .med-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: white; padding: 12px 14px; border-radius: 10px; border: 1px solid #cbd5e1; cursor: pointer; user-select: none; font-size: 15px; font-weight: bold; }
         .med-item.out-of-stock { background: #fef2f2; border-color: #fca5a5; opacity: 0.7; }
-        .med-item input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; }
-        .med-qty-select { width: 70px; padding: 4px 6px; border-radius: 6px; border: 1px solid #10b981; font-weight: bold; font-size: 14px; background: #ecfdf5; color: #047857; text-align: center; }
-        .pharmacy-card { background: #ffffff; border: 2px solid #0284c7; padding: 20px; border-radius: 14px; margin-bottom: 16px; box-shadow: var(--shadow-soft); }
-        .notes-text { background: #f0f9ff; color: #0369a1; padding: 12px; border-radius: 8px; border-right: 4px solid #0284c7; font-size: 16px; font-weight: bold; margin-top: 10px; }
+        .med-item input[type="checkbox"] { width: 22px; height: 22px; cursor: pointer; flex-shrink: 0; }
+        .med-qty-select { width: 68px; padding: 6px; border-radius: 6px; border: 1px solid #10b981; font-weight: bold; font-size: 15px; background: #ecfdf5; color: #047857; text-align: center; }
+        .pharmacy-card { background: #ffffff; border: 2px solid #0284c7; padding: 16px; border-radius: 14px; margin-bottom: 14px; box-shadow: var(--shadow-soft); }
+        .notes-text { background: #f0f9ff; color: #0369a1; padding: 12px; border-radius: 8px; border-right: 4px solid #0284c7; font-size: 15px; font-weight: bold; margin-top: 10px; }
 
         @keyframes laserScan {
-            0% { top: 5%; }
-            100% { top: 92%; }
+            0% { top: 8%; }
+            100% { top: 88%; }
         }
 
-        /* تصميم نافذة الواتساب الفخمة */
+        /* زر ونافذة التواصل متجاوبة للجوال */
         #wa-float-btn {
             display: none;
             position: fixed;
-            bottom: 26px;
-            left: 26px;
+            bottom: 20px;
+            left: 20px;
             background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
             color: white;
-            width: 64px;
-            height: 64px;
+            width: 58px;
+            height: 58px;
             border-radius: 50%;
             align-items: center;
             justify-content: center;
-            font-size: 28px;
+            font-size: 26px;
             cursor: pointer;
             box-shadow: 0 10px 25px rgba(18, 140, 126, 0.45);
             z-index: 9999;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
             border: 2px solid rgba(255,255,255,0.85);
         }
-        #wa-float-btn:hover { transform: scale(1.07); box-shadow: 0 14px 30px rgba(18, 140, 126, 0.6); }
 
         #wa-modal {
             display: none;
             position: fixed;
-            bottom: 102px;
-            left: 26px;
-            width: 390px;
-            max-width: 94vw;
-            height: 550px;
+            bottom: 88px;
+            left: 16px;
+            width: 380px;
+            max-width: calc(100vw - 32px);
+            height: 520px;
+            max-height: 78vh;
             background: #efeae2;
             border-radius: 20px;
             box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
@@ -135,10 +132,24 @@
         }
         .ringing-pulse { animation: pulseRing 1.4s infinite; }
 
+        /* تحسينات شاشة الجوال الصغيرة */
+        @media (max-width: 640px) {
+            .header-container { justify-content: center; text-align: center; }
+            .logo-area { width: 100%; justify-content: center; }
+            .clock-box, .user-info { font-size: 12px; padding: 6px 12px; }
+            .card { padding: 15px; border-radius: 14px; }
+            h2 { font-size: 16px; }
+            .span-full-mobile { grid-column: span 1 !important; }
+            .pharmacy-card-header { flex-direction: column; align-items: flex-start !important; gap: 10px; }
+            .pharmacy-card-header button { width: 100% !important; }
+            #wa-modal { bottom: 10px; left: 10px; right: 10px; width: auto; max-width: none; height: 82vh; }
+        }
+
         @media print {
             header, .nav-bar, .btn, .no-print, .btn-red, .btn-blue, .btn-orange, #wa-float-btn, #wa-modal { display: none !important; }
             body { background: white; }
             .card { box-shadow: none; border: none; }
+            .table-responsive { overflow: visible; border: none; }
         }
     </style>
 </head>
@@ -152,20 +163,20 @@
                     <div class="logo-icon-default">🏥</div>
                 </div>
                 <div>
-                    <h1 id="hospitalNameDisplay" style="font-size:22px; font-weight:800; letter-spacing:0.3px;">Medicare</h1>
-                    <p style="font-size:11px; color:#a7f3d0;">Real-time Cloud Healthcare Management System</p>
+                    <h1 id="hospitalNameDisplay" style="font-size:20px; font-weight:800; letter-spacing:0.3px;">Medicare</h1>
+                    <p style="font-size:11px; color:#a7f3d0;">Real-time Cloud Healthcare System</p>
                 </div>
             </div>
 
             <div class="clock-box">
                 <div id="liveDate" style="color: #6ee7b7; font-size: 11px; margin-bottom: 2px;">--</div>
-                <div id="liveTime" style="font-size: 15px;">--:--:--</div>
+                <div id="liveTime" style="font-size: 14px;">--:--:--</div>
             </div>
             
             <div id="userInfo" class="user-info hidden">
                 <span id="userBadge" class="badge">مدير</span>
                 <span id="userName" style="font-weight:bold;">المدير العام</span>
-                <button onclick="logout()" style="background:rgba(239,68,68,0.2); border:1px solid rgba(252,165,165,0.4); padding:4px 10px; border-radius:12px; color:#fecaca; cursor:pointer; font-size:12px; font-weight:bold;">خروج 🚪</button>
+                <button onclick="logout()" style="background:rgba(239,68,68,0.25); border:1px solid rgba(252,165,165,0.4); padding:5px 10px; border-radius:12px; color:#fecaca; cursor:pointer; font-size:12px; font-weight:bold;">خروج 🚪</button>
             </div>
         </div>
     </header>
@@ -173,8 +184,8 @@
     <main>
         <!-- SCREEN 1: LOGIN -->
         <div id="screen-login" class="card login-box">
-            <div style="text-align:center; margin-bottom:22px;">
-                <div style="font-size:44px; margin-bottom:10px;">🔐</div>
+            <div style="text-align:center; margin-bottom:20px;">
+                <div style="font-size:42px; margin-bottom:8px;">🔐</div>
                 <h2 style="justify-content:center; border:none;">تسجيل دخول النظام الطبي</h2>
                 <p style="font-size:13px; color:#64748b;">ادخل الحساب المعتمد لمتابعة العمل والتواصل الفوري</p>
             </div>
@@ -186,11 +197,11 @@
             <form onsubmit="handleLogin(event)">
                 <div class="form-group">
                     <label>اسم المستخدم</label>
-                    <input type="text" id="loginEmail" placeholder="أدخل اسم المستخدم" required>
+                    <input type="text" id="loginEmail" placeholder="أدخل اسم المستخدم" required autocomplete="username">
                 </div>
                 <div class="form-group">
                     <label>كلمة المرور</label>
-                    <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required>
+                    <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
                 </div>
                 <button type="submit" id="loginBtn" class="btn" style="width:100%; font-size:16px;">دخول للنظام 🚀</button>
             </form>
@@ -208,14 +219,14 @@
         <!-- SCREEN 2: RECEPTION -->
         <div id="screen-reception" class="card hidden">
             <h2>🎫 حجز تذكرة دخول جديدة</h2>
-            <form onsubmit="addPatientTicket(event)" class="grid-3" style="margin-bottom: 25px;">
+            <form onsubmit="addPatientTicket(event)" class="grid-3" style="margin-bottom: 22px;">
                 <div class="form-group">
                     <label>اسم المريض رباعي</label>
                     <input type="text" id="patientName" required placeholder="مثال: عاصم مصبح">
                 </div>
                 <div class="form-group">
                     <label>رقم الهوية</label>
-                    <input type="text" id="patientID" class="id-input" required placeholder="مثال: 401234567">
+                    <input type="text" inputmode="numeric" id="patientID" class="id-input" required placeholder="مثال: 401234567">
                 </div>
                 <div class="form-group">
                     <label>رقم الجوال</label>
@@ -225,33 +236,35 @@
                     <label>القسم المطلوب</label>
                     <select id="patientDept" required></select>
                 </div>
-                <div style="grid-column: span 2; display: flex; align-items: flex-end;">
+                <div class="span-full-mobile" style="grid-column: span 2; display: flex; align-items: flex-end;">
                     <button type="submit" class="btn" style="width:100%;">إصدار تذكرة وتحديد رقم الدور</button>
                 </div>
             </form>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; flex-wrap:wrap; gap:10px; border-top: 2px solid #ecfdf5; padding-top: 15px;">
-                <h2>📋 مرضى اليوم المسجلين بالانتظار (قائمة الاستقبال)</h2>
-                <div class="no-print" style="display:flex; gap:8px;">
-                    <button onclick="exportReceptionToExcel()" class="btn" style="background:#15803d; padding:8px 14px; font-size:13px;">📥 تصدير قائمة اليوم Excel</button>
-                    <button onclick="window.print()" class="btn btn-blue" style="padding:8px 14px; font-size:13px;">🖨️ طباعة القائمة</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:10px; border-top: 2px solid #ecfdf5; padding-top: 15px;">
+                <h2 style="border:none; margin:0; padding:0;">📋 مرضى اليوم المسجلين بالانتظار</h2>
+                <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button onclick="exportReceptionToExcel()" class="btn" style="background:#15803d; padding:8px 12px; font-size:13px;">📥 تصدير Excel</button>
+                    <button onclick="window.print()" class="btn btn-blue" style="padding:8px 12px; font-size:13px;">🖨️ طباعة</button>
                 </div>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>رقم الدور</th>
-                        <th>اسم المريض</th>
-                        <th>رقم الهوية</th>
-                        <th>رقم الجوال</th>
-                        <th>القسم</th>
-                        <th>الحالة بالحركة</th>
-                        <th class="no-print">إجراءات</th>
-                    </tr>
-                </thead>
-                <tbody id="receptionPatientsTable"></tbody>
-            </table>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>رقم الدور</th>
+                            <th>اسم المريض</th>
+                            <th>رقم الهوية</th>
+                            <th>رقم الجوال</th>
+                            <th>القسم</th>
+                            <th>الحالة</th>
+                            <th class="no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="receptionPatientsTable"></tbody>
+                </table>
+            </div>
         </div>
 
         <!-- SCREEN 3: DOCTOR -->
@@ -259,7 +272,7 @@
             <h2>🩺 معاينة المريض - <span id="doctorDeptTitle" style="color:#059669;">جميع الأقسام</span></h2>
             <div class="grid-2">
                 <div class="form-group">
-                    <label>اختر المريض (مرتبين حسب أولوية الوصول/الدور):</label>
+                    <label>اختر المريض (حسب أولوية الدور):</label>
                     <select id="docPatientSelect" onchange="handlePatientSelectionChange()">
                         <option value="">-- لا يوجد مرضى بالانتظار --</option>
                     </select>
@@ -267,17 +280,17 @@
                 <div class="med-box" style="text-align:center;">
                     <p style="font-size:12px; color:#64748b;">تنبيه الصوت 🔔:</p>
                     <p style="font-weight:bold; color:#059669; font-size:13px;">نغمة تنبيه هادئة</p>
-                    <button type="button" onclick="playNotificationSound()" style="margin-top:6px; background:#e0f2fe; border:1px solid #0284c7; color:#0369a1; padding:3px 10px; border-radius:6px; font-size:11px; font-weight:bold; cursor:pointer;">🔊 تجربة النغمة</button>
+                    <button type="button" onclick="playNotificationSound()" style="margin-top:6px; background:#e0f2fe; border:1px solid #0284c7; color:#0369a1; padding:5px 12px; border-radius:6px; font-size:12px; font-weight:bold; cursor:pointer;">🔊 تجربة النغمة</button>
                 </div>
             </div>
 
-            <div class="form-group" style="margin-top:15px;">
-                <label style="font-size:16px; color:#0f172a;">التشخيص / الملاحظات الطبية (ستظهر بوضوح بالصيدلية):</label>
+            <div class="form-group" style="margin-top:12px;">
+                <label style="font-size:15px; color:#0f172a;">التشخيص / الملاحظات الطبية:</label>
                 <textarea id="docNotes" rows="3" placeholder="اكتب التشخيص والتفاصيل والتعليمات هنا..." style="font-size:16px; font-weight:bold;"></textarea>
             </div>
 
             <div id="dentalServicesBox" class="med-box hidden" style="margin-bottom:15px; border-color:#0284c7; background:#f0f9ff;">
-                <h3 style="color:#0369a1; font-size:16px; margin-bottom:10px;">🦷 إجراءات وخدمات قسم الأسنان:</h3>
+                <h3 style="color:#0369a1; font-size:15px; margin-bottom:10px;">🦷 إجراءات وخدمات قسم الأسنان:</h3>
                 <div id="dentalServicesList" class="grid-3"></div>
                 
                 <div class="grid-2" style="margin-top:10px; background:white; padding:10px; border-radius:8px; border:1px solid #bae6fd;">
@@ -286,43 +299,43 @@
                         <input type="text" id="customDentalServiceName" placeholder="مثال: تقويم أسنان، خلع..." onkeydown="handleEnterCalculate(event)">
                     </div>
                     <div>
-                        <label style="font-size:13px; color:#0369a1;">السعر الذي تريد حسابه (₪) [اضغط Enter للجمع]:</label>
-                        <input type="number" id="customDentalServicePrice" placeholder="مثال: 10" onkeydown="handleEnterCalculate(event)" oninput="calculateLiveDoctorTotal()">
+                        <label style="font-size:13px; color:#0369a1;">السعر (₪):</label>
+                        <input type="number" inputmode="decimal" id="customDentalServicePrice" placeholder="مثال: 10" onkeydown="handleEnterCalculate(event)" oninput="calculateLiveDoctorTotal()">
                     </div>
                 </div>
             </div>
 
             <div class="search-container">
-                <label style="color:#059669; font-weight:bold; font-size:16px;">🔍 بحث فوري عن الأدوية (اكتب أول حرف):</label>
-                <input type="text" id="medSearchInput" oninput="filterDoctorMeds()" placeholder="أدخل اسم الدواء للبحث..." style="border: 2px solid #10b981; font-weight:bold; font-size:16px;">
+                <label style="color:#059669; font-weight:bold; font-size:15px;">🔍 بحث فوري عن الأدوية:</label>
+                <input type="text" id="medSearchInput" oninput="filterDoctorMeds()" placeholder="أدخل اسم الدواء للبحث..." style="border: 2px solid #10b981; font-weight:bold;">
             </div>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-                <label style="font-size:16px;">اختر الأدوية المحددة والكمية المطلوبة:</label>
-                <button type="button" onclick="selectAllMeds()" style="background:#e2e8f0; border:none; padding:6px 12px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">تحديد الكل المتاح</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:8px;">
+                <label style="font-size:15px; margin:0;">اختر الأدوية والكمية المطلوبة:</label>
+                <button type="button" onclick="selectAllMeds()" style="background:#e2e8f0; border:none; padding:7px 12px; border-radius:6px; font-size:13px; font-weight:bold; cursor:pointer;">تحديد الكل المتاح</button>
             </div>
 
-            <div id="doctorMedList" class="grid-3 med-box" style="margin: 5px 0 15px 0; max-height:220px; overflow-y:auto;"></div>
+            <div id="doctorMedList" class="grid-3 med-box" style="margin: 5px 0 15px 0; max-height:250px; overflow-y:auto;"></div>
 
             <div class="med-box" style="background:#ecfdf5; border-color:#10b981; margin-bottom:15px; text-align:center;">
-                <span style="font-size:16px; font-weight:bold; color:#047857;">الإجمالي المحسوب حالياً للوصفة والإجراءات: </span>
-                <span id="calculatedDoctorTotalDisplay" style="font-size:22px; font-weight:bold; color:#059669; margin-right:8px;">0 ₪</span>
+                <span style="font-size:15px; font-weight:bold; color:#047857;">الإجمالي المحسوب حالياً: </span>
+                <span id="calculatedDoctorTotalDisplay" style="font-size:22px; font-weight:bold; color:#059669; margin-right:6px;">0 ₪</span>
             </div>
 
-            <button onclick="sendToAccountant()" class="btn btn-blue" style="width:100%; font-size:17px;">إرسال الإجراء والوصفة للمحاسب والصيدلية 🚀</button>
+            <button onclick="sendToAccountant()" class="btn btn-blue" style="width:100%; font-size:16px;">إرسال الإجراء والوصفة للمحاسب والصيدلية 🚀</button>
         </div>
 
         <!-- SCREEN 4: ACCOUNTANT -->
         <div id="screen-accountant" class="card hidden">
-            <h2>💳 الصندوق واستلام الدفعات وإجمالي وسائل الدفع للتراكمي</h2>
+            <h2>💳 الصندوق واستلام الدفعات وإجمالي وسائل الدفع</h2>
 
-            <div class="grid-4" style="margin-bottom:20px;">
+            <div class="grid-4" style="margin-bottom:18px;">
                 <div class="stat-card" style="border-right: 4px solid #059669;">
-                    <span style="font-size:12px; color:#64748b;">📱 جوال بي (Jawwal Pay)</span>
+                    <span style="font-size:12px; color:#64748b;">📱 جوال بي</span>
                     <div id="accStatJawwalPay" class="stat-number" style="color:#059669;">0 ₪</div>
                 </div>
                 <div class="stat-card" style="border-right: 4px solid #2563eb;">
-                    <span style="font-size:12px; color:#64748b;">🏦 تطبيق بنك فلسطين</span>
+                    <span style="font-size:12px; color:#64748b;">🏦 بنك فلسطين</span>
                     <div id="accStatBank" class="stat-number" style="color:#2563eb;">0 ₪</div>
                 </div>
                 <div class="stat-card" style="border-right: 4px solid #7c3aed;">
@@ -343,27 +356,25 @@
                     </select>
                 </div>
                 <div class="med-box" style="background:#ecfdf5; text-align:center;">
-                    <p style="font-size:13px; color:#047857;">المبلغ المطلوب (المحدد من الطبيب مباشرة):</p>
-                    <input type="number" id="totalBillAmountInput" style="font-size:24px; font-weight:bold; color:#059669; text-align:center; border:2px solid #10b981; width:60%; margin-top:5px;" value="0">
+                    <p style="font-size:13px; color:#047857;">المبلغ المطلوب (₪):</p>
+                    <input type="number" inputmode="decimal" id="totalBillAmountInput" style="font-size:22px; font-weight:bold; color:#059669; text-align:center; border:2px solid #10b981; width:75%; margin-top:5px;" value="0">
                 </div>
             </div>
 
-            <div class="grid-3" style="margin-top:15px;">
-                <div class="form-group" style="grid-column: span 3;">
-                    <label>وسيلة الدفع</label>
-                    <select id="payMethod">
-                        <option value="جوال بي (Jawwal Pay)">جوال بي (Jawwal Pay)</option>
-                        <option value="تطبيق بنك فلسطين">تطبيق بنك فلسطين</option>
-                        <option value="محفظة إلكترونية">محفظة إلكترونية</option>
-                        <option value="نقداً">دفع نقدي</option>
-                    </select>
-                </div>
+            <div class="form-group" style="margin-top:12px;">
+                <label>وسيلة الدفع</label>
+                <select id="payMethod">
+                    <option value="جوال بي (Jawwal Pay)">جوال بي (Jawwal Pay)</option>
+                    <option value="تطبيق بنك فلسطين">تطبيق بنك فلسطين</option>
+                    <option value="محفظة إلكترونية">محفظة إلكترونية</option>
+                    <option value="نقداً">دفع نقدي</option>
+                </select>
             </div>
 
-            <div style="display:flex; gap:10px; margin-top:10px; flex-wrap:wrap;">
-                <button onclick="processPayment()" class="btn" style="flex:2; font-size:16px;">تأكيد الدفع وتحويل للصيدلية 🚀</button>
-                <button onclick="exportMonthlyPaymentsToExcel()" class="btn" style="background:#15803d; flex:1;">📥 تصدير ملخص الأيام Excel</button>
-                <button onclick="window.print()" class="btn btn-blue" style="flex:1;">🖨️ طباعة التقرير / PDF جاهز</button>
+            <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+                <button onclick="processPayment()" class="btn" style="flex:2; min-width:220px; font-size:16px;">تأكيد الدفع وتحويل للصيدلية 🚀</button>
+                <button onclick="exportMonthlyPaymentsToExcel()" class="btn" style="background:#15803d; flex:1; min-width:150px;">📥 ملخص Excel</button>
+                <button onclick="window.print()" class="btn btn-blue" style="flex:1; min-width:130px;">🖨️ طباعة / PDF</button>
             </div>
         </div>
 
@@ -374,203 +385,211 @@
                 <p style="text-align:center; color:#94a3b8; padding:20px;">لا توجد وصفات بانتظار الصرف</p>
             </div>
 
-            <hr style="margin:25px 0; border:0; border-top:1px dashed #cbd5e1;">
+            <hr style="margin:22px 0; border:0; border-top:1px dashed #cbd5e1;">
 
-            <h2>📦 إدارة مخزن الأدوية وتسعيرها وتتبع الاستهلاك (الصيدلي)</h2>
+            <h2>📦 إدارة مخزن الأدوية وماسح كاميرا الجوال</h2>
 
-            <!-- زر تشغيل الماسح الضوئي الحي (سريع جداً نفس السوبر ماركت والصيدلية) -->
+            <!-- زر تشغيل الماسح الضوئي الحي المخصص للجوال والكمبيوتر -->
             <div class="no-print" style="margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                <button type="button" onclick="toggleZXingScanner()" class="btn btn-blue" style="display:flex; align-items:center; gap:8px; font-size:15px;">
-                    🔫 تشغيل ماسح الكاميرا الحي (نفس الجوال)
+                <button type="button" id="toggle-scanner-btn" onclick="toggleZXingScanner()" class="btn btn-blue" style="width:100%; max-width:360px; font-size:15px;">
+                    📷 فتح كاميرا الجوال لمسح الباركود السريع
                 </button>
-                <span id="scanner-status-msg" style="font-size:14px; font-weight:bold; color:#059669;"></span>
+                <span id="scanner-status-msg" style="font-size:14px; font-weight:bold; color:#059669; width:100%;"></span>
             </div>
 
-            <!-- صندوق الماسح الضوئي مع شعاع ليزر متحرك -->
-            <div id="barcode-scanner-box" class="no-print" style="display:none; background:#090d16; padding:18px; border-radius:16px; margin-bottom:18px; text-align:center; border:2px solid #10b981; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
-                <div style="color:#6ee7b7; font-size:14px; font-weight:bold; margin-bottom:12px;">
-                    ⚡ مرّر باركود الدواء أو المنتج أمام الكاميرا — سيلتقطه ويظهر اسمه في جزء من الثانية
+            <!-- صندوق الماسح الضوئي المتجاوب للجوال -->
+            <div id="barcode-scanner-box" class="no-print" style="display:none; background:#090d16; padding:14px; border-radius:16px; margin-bottom:18px; text-align:center; border:2px solid #10b981; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
+                <div style="color:#6ee7b7; font-size:13px; font-weight:bold; margin-bottom:10px;">
+                    ⚡ وجّه كاميرا الجوال الخلفية نحو باركود الدواء (مربع أو خطوط)
                 </div>
                 
-                <div style="position:relative; display:inline-block; width:100%; max-width:440px; border-radius:12px; overflow:hidden; border:3px solid #10b981; background:#000;">
-                    <video id="zxing-video" autoplay playsinline muted style="width:100%; display:block;"></video>
-                    <div style="position:absolute; top:22%; left:10%; right:10%; bottom:22%; border:2px dashed rgba(255,255,255,0.85); border-radius:10px; pointer-events:none;">
+                <div style="position:relative; display:inline-block; width:100%; max-width:420px; border-radius:12px; overflow:hidden; border:3px solid #10b981; background:#000;">
+                    <video id="zxing-video" autoplay playsinline webkit-playsinline muted style="width:100%; max-height:300px; object-fit:cover; display:block;"></video>
+                    <div style="position:absolute; top:20%; left:10%; right:10%; bottom:20%; border:2px dashed rgba(255,255,255,0.85); border-radius:10px; pointer-events:none;">
                         <div style="position:absolute; left:0; right:0; height:3px; background:#ef4444; box-shadow:0 0 12px #ef4444, 0 0 20px #ef4444; animation:laserScan 1s infinite alternate ease-in-out;"></div>
                     </div>
                 </div>
-                <br>
-                <button type="button" onclick="stopAllCameras()" class="btn-red" style="margin-top:14px; padding:8px 20px;">إيقاف الماسح ✖</button>
+                <div style="margin-top:12px; display:flex; justify-content:center; gap:10px;">
+                    <button type="button" onclick="switchCameraFacing()" class="btn" style="padding:8px 16px; font-size:13px;">🔄 تبديل الكاميرا</button>
+                    <button type="button" onclick="stopAllCameras()" class="btn-red" style="padding:8px 18px; font-size:13px;">إيقاف الكاميرا ✖</button>
+                </div>
             </div>
 
-            <form onsubmit="addNewInventoryMed(event)" class="grid-3" style="background:#f8fafc; padding:15px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:15px;">
+            <form onsubmit="addNewInventoryMed(event)" class="grid-3" style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid #e2e8f0; margin-bottom:15px;">
                 <div class="form-group">
                     <label>اسم الدواء (يظهر تلقائياً عند المسح)</label>
                     <input type="text" id="newInventoryMedName" onchange="lookupBarcodeOnManualInput(this.value)" placeholder="امسح الباركود أو اكتب اسم الدواء..." required>
                 </div>
                 <div class="form-group">
                     <label>الكمية المضافة للمخزن</label>
-                    <input type="number" min="1" id="newInventoryMedQty" placeholder="اكتب الكمية هنا..." required>
+                    <input type="number" inputmode="numeric" min="1" id="newInventoryMedQty" placeholder="الكمية..." required>
                 </div>
                 <div class="form-group">
                     <label>سعر العلبة (شيكل ₪)</label>
-                    <input type="number" min="1" id="newInventoryMedPrice" placeholder="اكتب السعر..." required>
+                    <input type="number" inputmode="decimal" min="1" id="newInventoryMedPrice" placeholder="السعر..." required>
                 </div>
-                <div style="grid-column: span 3;">
+                <div class="span-full-mobile" style="grid-column: span 3;">
                     <button type="submit" id="addMedSubmitBtn" class="btn" style="width:100%;">حفظ الدواء والكمية في المخزن ✅</button>
                 </div>
             </form>
 
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:20px; margin-bottom:10px;">
-                <h3 style="font-size:16px; color:#475569;">جدول حالة المخزن والاستهلاك اليومي:</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                <h3 style="font-size:15px; color:#475569;">جدول حالة المخزن والاستهلاك:</h3>
                 <div class="no-print" style="display:flex; gap:8px;">
-                    <button onclick="exportInventoryToExcel()" class="btn" style="background:#15803d; padding:8px 14px; font-size:13px;">📥 تصدير تقرير المخزن لـ Excel</button>
-                    <button onclick="window.print()" class="btn btn-blue" style="padding:8px 14px; font-size:13px;">🖨️ طباعة / PDF</button>
+                    <button onclick="exportInventoryToExcel()" class="btn" style="background:#15803d; padding:8px 12px; font-size:13px;">📥 تصدير Excel</button>
+                    <button onclick="window.print()" class="btn btn-blue" style="padding:8px 12px; font-size:13px;">🖨️ طباعة / PDF</button>
                 </div>
             </div>
 
-            <table id="inventoryPrintTable">
-                <thead>
-                    <tr>
-                        <th>اسم الدواء</th>
-                        <th>السعر المحدد</th>
-                        <th>الكمية المتبقية</th>
-                        <th>الكمية المصروفة اليوم</th>
-                        <th>إجمالي الاستهلاك</th>
-                        <th class="no-print">إجراءات (تعديل / حذف)</th>
-                    </tr>
-                </thead>
-                <tbody id="inventoryTable"></tbody>
-            </table>
+            <div class="table-responsive">
+                <table id="inventoryPrintTable">
+                    <thead>
+                        <tr>
+                            <th>اسم الدواء</th>
+                            <th>السعر</th>
+                            <th>المتبقي</th>
+                            <th>مصروف اليوم</th>
+                            <th>الإجمالي</th>
+                            <th class="no-print">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable"></tbody>
+                </table>
+            </div>
         </div>
 
         <!-- SCREEN 6: ADMIN & REPORTS -->
         <div id="screen-admin" class="hidden">
             <div class="card no-print" style="border: 2px solid #10b981; background: #f0fdf4;">
-                <h2>⚙️ إعدادات اسم والشعار الخاص بالمستشفى / العيادة (للأدمن)</h2>
+                <h2>⚙️ إعدادات المستشفى / العيادة</h2>
                 <div class="grid-2">
                     <form onsubmit="updateHospitalName(event)">
                         <div class="form-group">
                             <label>اسم المستشفى / العيادة:</label>
                             <input type="text" id="hospitalNameInput" placeholder="أدخل اسم العيادة أو المستشفى" required>
                         </div>
-                        <button type="submit" class="btn" style="width:100%;">تحديث وحفظ الاسم بالنظام 💾</button>
+                        <button type="submit" class="btn" style="width:100%;">تحديث وحفظ الاسم 💾</button>
                     </form>
 
                     <div>
                         <div class="form-group">
-                            <label>رفع صورة الشعار (Logo) ليحفظ دائماً:</label>
+                            <label>رفع صورة الشعار (Logo):</label>
                             <input type="file" id="logoFileInput" accept="image/*" onchange="uploadLogoFile(event)">
                         </div>
-                        <button onclick="removeStoredLogo()" class="btn-red" style="width:100%; padding:10px; font-size:14px;">🗑️ حذف الشعار المحفوظ وإعادة الافتراضي</button>
+                        <button onclick="removeStoredLogo()" class="btn-red" style="width:100%; padding:10px; font-size:14px;">🗑️ حذف الشعار المحفوظ</button>
                     </div>
                 </div>
             </div>
 
-            <div class="grid-4" style="margin-bottom:20px;">
+            <div class="grid-4" style="margin-bottom:18px;">
                 <div class="stat-card">
-                    <span style="font-size:12px; color:#64748b;">إجمالي الحالات اليوم</span>
+                    <span style="font-size:12px; color:#64748b;">إجمالي الحالات</span>
                     <div id="statPatients" class="stat-number">0</div>
                 </div>
                 <div class="stat-card">
-                    <span style="font-size:12px; color:#64748b;">إجمالي الإيرادات الكلية التراكمية</span>
+                    <span style="font-size:12px; color:#64748b;">إجمالي الإيرادات</span>
                     <div id="statIncome" class="stat-number">0 ₪</div>
                 </div>
                 <div class="stat-card">
-                    <span style="font-size:12px; color:#64748b;">المصاريف والخصومات</span>
-                    <input type="number" id="dailyExpensesInput" oninput="renderAdmin()" value="0" style="text-align:center; font-size:20px; font-weight:bold; color:#ef4444; border:1px solid #cbd5e1; border-radius:6px; margin-top:5px; width:90%;">
+                    <span style="font-size:12px; color:#64748b;">المصاريف</span>
+                    <input type="number" inputmode="decimal" id="dailyExpensesInput" oninput="renderAdmin()" value="0" style="text-align:center; font-size:18px; font-weight:bold; color:#ef4444; border:1px solid #cbd5e1; border-radius:6px; margin-top:5px; width:90%; padding:6px;">
                 </div>
                 <div class="stat-card">
-                    <span style="font-size:12px; color:#64748b;">صافي الأرباح المتبقي</span>
+                    <span style="font-size:12px; color:#64748b;">صافي الأرباح</span>
                     <div id="statProfit" class="stat-number" style="color:#2563eb;">0 ₪</div>
                 </div>
             </div>
 
             <div class="card">
-                <h2>💰 توزيع جميع الإيرادات حسب وسيلة الدفع / المحفظة لكافة الأيام</h2>
+                <h2>💰 توزيع الإيرادات حسب وسيلة الدفع</h2>
                 <div class="grid-4">
                     <div class="stat-card" style="background:#f0fdf4;">
-                        <span style="font-size:13px; color:#047857; font-weight:bold;">📱 جوال بي</span>
+                        <span style="font-size:12px; color:#047857; font-weight:bold;">📱 جوال بي</span>
                         <div id="adminStatJawwalPay" class="stat-number" style="color:#059669;">0 ₪</div>
                     </div>
                     <div class="stat-card" style="background:#eff6ff;">
-                        <span style="font-size:13px; color:#1e40af; font-weight:bold;">🏦 تطبيق بنك فلسطين</span>
+                        <span style="font-size:12px; color:#1e40af; font-weight:bold;">🏦 بنك فلسطين</span>
                         <div id="adminStatBank" class="stat-number" style="color:#2563eb;">0 ₪</div>
                     </div>
                     <div class="stat-card" style="background:#f5f3ff;">
-                        <span style="font-size:13px; color:#5b21b6; font-weight:bold;">👛 محفظة إلكترونية</span>
+                        <span style="font-size:12px; color:#5b21b6; font-weight:bold;">👛 محفظة إلكترونية</span>
                         <div id="adminStatWallet" class="stat-number" style="color:#7c3aed;">0 ₪</div>
                     </div>
                     <div class="stat-card" style="background:#fffbeb;">
-                        <span style="font-size:13px; color:#92400e; font-weight:bold;">💵 نقداً (كاش)</span>
+                        <span style="font-size:12px; color:#92400e; font-weight:bold;">💵 نقداً (كاش)</span>
                         <div id="adminStatCash" class="stat-number" style="color:#d97706;">0 ₪</div>
                     </div>
                 </div>
             </div>
 
             <div class="card no-print">
-                <h2>🏥 إضافة قسم طبي جديد بالنظام (مثل: ولادة، نساء، عظام)</h2>
+                <h2>🏥 إضافة قسم طبي جديد بالنظام</h2>
                 <form onsubmit="addNewDepartment(event)" class="grid-2">
                     <div class="form-group">
                         <label>اسم القسم الجديد</label>
                         <input type="text" id="newDeptName" placeholder="مثال: ولادة، عيون، عظام..." required>
                     </div>
                     <div style="display:flex; align-items:flex-end;">
-                        <button type="submit" class="btn" style="width:100%; margin-bottom:15px;">إضافة القسم فوراً للنظام</button>
+                        <button type="submit" class="btn" style="width:100%; margin-bottom:14px;">إضافة القسم فوراً</button>
                     </div>
                 </form>
-                <h3 style="font-size:14px; color:#475569; margin-top:10px;">الأقسام المضافة حالياً:</h3>
+                <h3 style="font-size:14px; color:#475569; margin-top:8px;">الأقسام المضافة حالياً:</h3>
                 <div id="departmentsList" style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;"></div>
             </div>
 
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
-                    <h2>🩺 إحصائيات وعمل الأطباء (عدد الحالات والإيراد التراكمي)</h2>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                    <h2 style="border:none; margin:0; padding:0;">🩺 إحصائيات الأطباء</h2>
                     <div class="no-print" style="display:flex; gap:8px;">
-                        <button onclick="exportDoctorsToExcel()" class="btn" style="background:#15803d;">📥 تصدير إحصائيات الأطباء Excel</button>
-                        <button onclick="window.print()" class="btn btn-blue">🖨️ طباعة / PDF</button>
+                        <button onclick="exportDoctorsToExcel()" class="btn" style="background:#15803d; padding:8px 12px; font-size:13px;">📥 تصدير Excel</button>
+                        <button onclick="window.print()" class="btn btn-blue" style="padding:8px 12px; font-size:13px;">🖨️ طباعة</button>
                     </div>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>اسم الطبيب</th>
-                            <th>عدد الحالات التي عولجت</th>
-                            <th>إجمالي المبالغ والمبيعات</th>
-                        </tr>
-                    </thead>
-                    <tbody id="doctorsStatsTable"></tbody>
-                </table>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الطبيب</th>
+                                <th>عدد الحالات</th>
+                                <th>إجمالي المبيعات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctorsStatsTable"></tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:10px;">
-                    <h2>📊 السجل المالي وترتيب الحالات الحية والتاريخية</h2>
-                    <div class="no-print" style="display:flex; gap:8px;">
-                        <button onclick="exportAllOperationsToExcel()" class="btn" style="background:#15803d;">📥 تصدير كشف العمليات Excel</button>
-                        <button onclick="window.print()" class="btn btn-blue">🖨️ طباعة / PDF</button>
-                        <button onclick="clearAllDataPermanently()" class="btn btn-red" style="padding:10px 15px;">🗑️ تفريغ كافة البيانات والبدء مجدداً</button>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+                    <h2 style="border:none; margin:0; padding:0;">📊 السجل المالي والعمليات</h2>
+                    <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button onclick="exportAllOperationsToExcel()" class="btn" style="background:#15803d; padding:8px 12px; font-size:13px;">📥 تصدير Excel</button>
+                        <button onclick="window.print()" class="btn btn-blue" style="padding:8px 12px; font-size:13px;">🖨️ طباعة</button>
+                        <button onclick="clearAllDataPermanently()" class="btn btn-red" style="padding:8px 12px; font-size:13px;">🗑️ تفريغ البيانات</button>
                     </div>
                 </div>
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>التاريخ الفعلي</th>
-                            <th>رقم الدور</th>
-                            <th>اسم المريض</th>
-                            <th>القسم</th>
-                            <th>الطبيب المعالج</th>
-                            <th>وسيلة الدفع</th>
-                            <th>المبلغ</th>
-                            <th>حالة الطلب</th>
-                        </tr>
-                    </thead>
-                    <tbody id="adminReportTable"></tbody>
-                </table>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>التاريخ</th>
+                                <th>الدور</th>
+                                <th>المريض</th>
+                                <th>القسم</th>
+                                <th>الطبيب</th>
+                                <th>الدفع</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminReportTable"></tbody>
+                    </table>
+                </div>
             </div>
 
             <div class="card no-print">
-                <h2>👤 إدارة وتعيين حسابات الموظفين والأطباء (تخزين سحابي مباشر)</h2>
+                <h2>👤 إدارة حسابات الموظفين والأطباء</h2>
                 <form onsubmit="addUserByAdmin(event)" class="grid-3">
                     <div class="form-group">
                         <label>اسم المستخدم</label>
@@ -584,23 +603,25 @@
                         <label>الصلاحية / التخصص</label>
                         <select id="newUserRole"></select>
                     </div>
-                    <div style="grid-column: span 3;">
-                        <button type="submit" id="createUserBtn" class="btn btn-blue" style="width:100%;">إنشاء وتخزين الحساب بـ Supabase لكل الأجهزة ☁️</button>
+                    <div class="span-full-mobile" style="grid-column: span 3;">
+                        <button type="submit" id="createUserBtn" class="btn btn-blue" style="width:100%;">إنشاء وتخزين الحساب سحابياً ☁️</button>
                     </div>
                 </form>
 
-                <h3 style="margin-top:20px; font-size:15px; color:#475569;">الحسابات المفعلة سحابياً بالنظام:</h3>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>اسم المستخدم</th>
-                            <th>الصلاحية / القسم</th>
-                            <th>كلمة المرور</th>
-                            <th>الإجراءات (حذف)</th>
-                        </tr>
-                    </thead>
-                    <tbody id="usersTable"></tbody>
-                </table>
+                <h3 style="margin-top:18px; font-size:15px; color:#475569;">الحسابات المفعلة:</h3>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم المستخدم</th>
+                                <th>الصلاحية / القسم</th>
+                                <th>كلمة المرور</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTable"></tbody>
+                    </table>
+                </div>
             </div>
         </div>
 
@@ -609,49 +630,48 @@
     <!-- زر الواتساب العائم للموظفين -->
     <div id="wa-float-btn" onclick="toggleWhatsAppModal()" title="تواصل ومكالمات الموظفين المباشرة">
         💬
-        <span id="wa-unread-badge" style="display:none; position:absolute; top:-4px; right:-4px; background:#ef4444; color:white; font-size:12px; font-weight:bold; min-width:23px; height:23px; border-radius:50%; align-items:center; justify-content:center; padding:0 5px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.3);">0</span>
+        <span id="wa-unread-badge" style="display:none; position:absolute; top:-4px; right:-4px; background:#ef4444; color:white; font-size:12px; font-weight:bold; min-width:22px; height:22px; border-radius:50%; align-items:center; justify-content:center; padding:0 5px; border:2px solid white; box-shadow:0 2px 6px rgba(0,0,0,0.3);">0</span>
     </div>
 
-    <!-- نافذة المحادثة والمكالمات الصوتية المباشرة الفخمة -->
+    <!-- نافذة المحادثة والمكالمات الصوتية المباشرة -->
     <div id="wa-modal">
-        <div style="background:linear-gradient(135deg, #022c22 0%, #075E54 100%); color:white; padding:14px 16px; display:flex; justify-content:space-between; align-items:center;">
+        <div style="background:linear-gradient(135deg, #022c22 0%, #075E54 100%); color:white; padding:12px 14px; display:flex; justify-content:space-between; align-items:center;">
             <div style="display:flex; align-items:center; gap:10px;">
-                <div style="width:38px; height:38px; border-radius:50%; background:rgba(37, 211, 102, 0.25); border:1px solid #6ee7b7; display:flex; align-items:center; justify-content:center; font-size:18px;">🏥</div>
+                <div style="width:36px; height:36px; border-radius:50%; background:rgba(37, 211, 102, 0.25); border:1px solid #6ee7b7; display:flex; align-items:center; justify-content:center; font-size:17px;">🏥</div>
                 <div>
-                    <div style="font-weight:bold; font-size:15px;">تواصل العيادة المباشر</div>
+                    <div style="font-weight:bold; font-size:14px;">تواصل العيادة المباشر</div>
                     <div id="wa-call-status" style="font-size:11px; color:#6ee7b7;">● جاهز للمراسلة والمكالمات</div>
                 </div>
             </div>
             <div style="display:flex; gap:8px; align-items:center;">
-                <button onclick="startVoiceCall()" title="مكالمة صوتية مباشرة" style="background:linear-gradient(135deg, #25D366, #16a34a); border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:16px; box-shadow:0 2px 8px rgba(0,0,0,0.25);">📞</button>
+                <button onclick="startVoiceCall()" title="مكالمة صوتية مباشرة" style="background:linear-gradient(135deg, #25D366, #16a34a); border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:16px;">📞</button>
                 <button onclick="endVoiceCall()" id="wa-end-call-btn" title="إنهاء المكالمة" style="display:none; background:#ef4444; border:none; color:white; width:36px; height:36px; border-radius:50%; cursor:pointer; font-size:14px;">✖</button>
-                <button onclick="toggleWhatsAppModal()" style="background:rgba(255,255,255,0.12); border:none; color:white; width:30px; height:30px; border-radius:50%; font-size:18px; cursor:pointer;">&times;</button>
+                <button onclick="toggleWhatsAppModal()" style="background:rgba(255,255,255,0.12); border:none; color:white; width:32px; height:32px; border-radius:50%; font-size:18px; cursor:pointer;">&times;</button>
             </div>
         </div>
 
-        <div style="background:#0f766e; padding:9px 14px; display:flex; align-items:center; gap:8px; color:white; font-size:13px; border-bottom:1px solid rgba(255,255,255,0.15);">
+        <div style="background:#0f766e; padding:8px 12px; display:flex; align-items:center; gap:8px; color:white; font-size:13px;">
             <span style="font-weight:bold;">المستلم:</span>
-            <select id="wa-receiver-select" onchange="renderWhatsAppMessages()" style="flex:1; padding:6px 10px; border-radius:10px; border:none; font-size:13px; color:#0f172a; font-weight:bold; background:#f8fafc;">
+            <select id="wa-receiver-select" onchange="renderWhatsAppMessages()" style="flex:1; padding:6px 10px; border-radius:10px; border:none; font-size:14px; color:#0f172a; font-weight:bold; background:#f8fafc;">
                 <option value="الكل">📢 جميع الموظفين (مجموعة عامة)</option>
             </select>
         </div>
 
-        <!-- شريط المكالمة الواردة / الصادرة -->
-        <div id="wa-call-banner" style="display:none; background:linear-gradient(135deg, #fef08a, #fde047); color:#713f12; padding:12px; text-align:center; font-size:13px; font-weight:bold; border-bottom:1px solid #facc15; box-shadow:0 4px 10px rgba(0,0,0,0.08);">
+        <div id="wa-call-banner" style="display:none; background:linear-gradient(135deg, #fef08a, #fde047); color:#713f12; padding:10px; text-align:center; font-size:13px; font-weight:bold; border-bottom:1px solid #facc15;">
             <div id="wa-call-text" style="font-size:14px; margin-bottom:8px;">📞 جاري الاتصال...</div>
             <div style="display:flex; justify-content:center; gap:12px;">
-                <button id="wa-answer-btn" onclick="answerIncomingCall()" style="display:none; background:linear-gradient(135deg, #16a34a, #15803d); color:white; border:none; padding:6px 18px; border-radius:20px; cursor:pointer; font-weight:bold; box-shadow:0 2px 8px rgba(22,163,74,0.4);">رد على المكالمة 📞</button>
-                <button onclick="endVoiceCall()" style="background:linear-gradient(135deg, #dc2626, #b91c1c); color:white; border:none; padding:6px 18px; border-radius:20px; cursor:pointer; font-weight:bold; box-shadow:0 2px 8px rgba(220,38,38,0.4);">إنهاء / رفض ✖</button>
+                <button id="wa-answer-btn" onclick="answerIncomingCall()" style="display:none; background:#16a34a; color:white; border:none; padding:7px 18px; border-radius:20px; cursor:pointer; font-weight:bold;">رد على المكالمة 📞</button>
+                <button onclick="endVoiceCall()" style="background:#dc2626; color:white; border:none; padding:7px 18px; border-radius:20px; cursor:pointer; font-weight:bold;">إنهاء / رفض ✖</button>
             </div>
         </div>
         <audio id="wa-remote-audio" autoplay playsinline></audio>
 
-        <div id="wa-messages-box" style="flex:1; padding:14px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; background:linear-gradient(180deg, #efeae2 0%, #e5ddd5 100%);"></div>
+        <div id="wa-messages-box" style="flex:1; padding:12px; overflow-y:auto; display:flex; flex-direction:column; gap:10px; background:linear-gradient(180deg, #efeae2 0%, #e5ddd5 100%);"></div>
 
         <div style="background:#f0f2f5; padding:10px; display:flex; align-items:center; gap:8px; border-top:1px solid #d1d5db;">
-            <input type="text" id="wa-msg-input" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendWhatsAppText()" style="flex:1; padding:10px 14px; border-radius:22px; border:1px solid #cbd5e1; font-size:14px; outline:none; background:white;">
-            <button id="wa-record-btn" onclick="toggleVoiceRecord()" title="تسجيل رسالة صوتية" style="background:linear-gradient(135deg, #008069, #065f46); color:white; border:none; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:16px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">🎤</button>
-            <button onclick="sendWhatsAppText()" title="إرسال الرسالة" style="background:linear-gradient(135deg, #25D366, #128C7E); color:white; border:none; width:40px; height:40px; border-radius:50%; cursor:pointer; font-size:16px; box-shadow:0 2px 6px rgba(0,0,0,0.2);">➤</button>
+            <input type="text" id="wa-msg-input" placeholder="اكتب رسالتك هنا..." onkeypress="if(event.key==='Enter') sendWhatsAppText()" style="flex:1; padding:10px 14px; border-radius:22px; border:1px solid #cbd5e1; font-size:15px; outline:none; background:white;">
+            <button id="wa-record-btn" onclick="toggleVoiceRecord()" title="تسجيل رسالة صوتية" style="background:linear-gradient(135deg, #008069, #065f46); color:white; border:none; width:42px; height:42px; border-radius:50%; cursor:pointer; font-size:16px; flex-shrink:0;">🎤</button>
+            <button onclick="sendWhatsAppText()" title="إرسال الرسالة" style="background:linear-gradient(135deg, #25D366, #128C7E); color:white; border:none; width:42px; height:42px; border-radius:50%; cursor:pointer; font-size:16px; flex-shrink:0;">➤</button>
         </div>
     </div>
 
@@ -666,7 +686,7 @@
 
         function updateClock() {
             const now = new Date();
-            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const dateOptions = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
             document.getElementById('liveDate').innerText = now.toLocaleDateString('ar-EG', dateOptions);
             document.getElementById('liveTime').innerText = now.toLocaleTimeString('ar-EG');
         }
@@ -895,10 +915,7 @@
             const med = cloudInventory.find(i => i.id == id);
             if (!med) return;
 
-            const addQtyStr = prompt(`تعديل/تزويد مخزون دواء (${med.name}):
-الكمية المتبقية حالياً: [${med.qty} عبوة].
-
-أدخل الكمية الجديدة الإجمالية:`, med.qty);
+            const addQtyStr = prompt(`تعديل/تزويد مخزون دواء (${med.name}):\nالكمية المتبقية حالياً: [${med.qty} عبوة].\n\nأدخل الكمية الجديدة الإجمالية:`, med.qty);
             if (addQtyStr === null) return;
             const newQty = parseInt(addQtyStr);
 
@@ -1196,8 +1213,7 @@
                 return;
             }
 
-            alert(`تم تسجيل المريض (${newPatient.name}) سحابياً بنجاح.
-رقم الدور: [${newPatient.queueNum}]`);
+            alert(`تم تسجيل المريض (${newPatient.name}) سحابياً بنجاح.\nرقم الدور: [${newPatient.queueNum}]`);
             e.target.reset();
             renderDepartmentsUI();
             await syncCloudData();
@@ -1227,7 +1243,7 @@
                     <td><span class="badge" style="background:#e0f2fe; color:#0369a1;">قسم ${p.dept}</span></td>
                     <td><span class="badge" style="background:#fef3c7; color:#92400e;">${statusMap[p.status] || p.status}</span></td>
                     <td class="no-print">
-                        <button onclick="deletePatientByReception(${p.id})" class="btn-red" style="padding:4px 10px; font-size:12px;">🗑️ إلغاء/حذف</button>
+                        <button onclick="deletePatientByReception(${p.id})" class="btn-red" style="padding:5px 10px; font-size:12px;">🗑️ إلغاء/حذف</button>
                     </td>
                 </tr>
             `).join('');
@@ -1277,7 +1293,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `قائمة_مرضى_الاستقبال_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1363,9 +1379,9 @@
 
                 return `
                 <div class="med-item ${isOutOfStock ? 'out-of-stock' : ''}">
-                    <label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer;">
+                    <label style="display:flex; align-items:center; gap:8px; flex:1; cursor:pointer; margin:0;">
                         <input type="checkbox" value="${m.name}" data-price="${m.price}" class="med-check" ${isChecked} onchange="handleDoctorMedCheck('${m.name}', this.checked, ${m.qty})">
-                        <span>${m.name} (${m.price} ₪) ${isOutOfStock ? '<span style="color:#ef4444; font-size:12px;">(نفد من المخزون ❌)</span>' : ''}</span>
+                        <span>${m.name} (${m.price} ₪) ${isOutOfStock ? '<span style="color:#ef4444; font-size:12px;">(نفد ❌)</span>' : ''}</span>
                     </label>
                     <div style="display:flex; align-items:center; gap:4px;">
                         <span style="font-size:11px; color:#64748b;">العدد:</span>
@@ -1528,25 +1544,15 @@
                 else if (method.includes('نقداً') || method.includes('كاش') || method.includes('Cash')) cash += amount;
             });
 
-            const elJawwal = document.getElementById('accStatJawwalPay');
-            const elBank = document.getElementById('accStatBank');
-            const elWallet = document.getElementById('accStatWallet');
-            const elCash = document.getElementById('accStatCash');
+            if(document.getElementById('accStatJawwalPay')) document.getElementById('accStatJawwalPay').innerText = `${jawwalPay} ₪`;
+            if(document.getElementById('accStatBank')) document.getElementById('accStatBank').innerText = `${bank} ₪`;
+            if(document.getElementById('accStatWallet')) document.getElementById('accStatWallet').innerText = `${wallet} ₪`;
+            if(document.getElementById('accStatCash')) document.getElementById('accStatCash').innerText = `${cash} ₪`;
 
-            if(elJawwal) elJawwal.innerText = `${jawwalPay} ₪`;
-            if(elBank) elBank.innerText = `${bank} ₪`;
-            if(elWallet) elWallet.innerText = `${wallet} ₪`;
-            if(elCash) elCash.innerText = `${cash} ₪`;
-
-            const adminJawwal = document.getElementById('adminStatJawwalPay');
-            const adminBank = document.getElementById('adminStatBank');
-            const adminWallet = document.getElementById('adminStatWallet');
-            const adminCash = document.getElementById('adminStatCash');
-
-            if(adminJawwal) adminJawwal.innerText = `${jawwalPay} ₪`;
-            if(adminBank) adminBank.innerText = `${bank} ₪`;
-            if(adminWallet) adminWallet.innerText = `${wallet} ₪`;
-            if(adminCash) adminCash.innerText = `${cash} ₪`;
+            if(document.getElementById('adminStatJawwalPay')) document.getElementById('adminStatJawwalPay').innerText = `${jawwalPay} ₪`;
+            if(document.getElementById('adminStatBank')) document.getElementById('adminStatBank').innerText = `${bank} ₪`;
+            if(document.getElementById('adminStatWallet')) document.getElementById('adminStatWallet').innerText = `${wallet} ₪`;
+            if(document.getElementById('adminStatCash')) document.getElementById('adminStatCash').innerText = `${cash} ₪`;
 
             return { jawwalPay, bank, wallet, cash };
         }
@@ -1592,10 +1598,10 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
-            link.download = `كشف_العمليات_والسجل_المالي_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
+            link.download = `كشف_العمليات_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -1637,7 +1643,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `إحصائيات_الأطباء_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1717,7 +1723,7 @@
                 <td style="color:#2563eb;">${grandTotal} ₪</td>
             </tr></table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `تقرير_ملخص_حسابات_${currentHospName}.xls`;
@@ -1764,25 +1770,25 @@
             } else {
                 container.innerHTML = ready.map((p, index) => `
                     <div class="pharmacy-card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                        <div class="pharmacy-card-header" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
                             <div>
-                                <h3 style="font-weight:bold; font-size:18px;">
+                                <h3 style="font-weight:bold; font-size:17px;">
                                     <span class="queue-badge">دور [${p.queueNum || (index + 1)}]</span>
                                     ${p.name} - <span style="color:#059669;">قسم ${p.dept}</span> 
-                                    <span style="font-size:13px; color:#2563eb; margin-right:10px;">(👨‍⚕️ الطبيب المعالج: ${p.doctorName || '-'})</span>
+                                    <span style="font-size:13px; color:#2563eb; display:inline-block;">(👨‍⚕️ ${p.doctorName || '-'})</span>
                                 </h3>
                             </div>
-                            <button onclick="dispenseMed(${p.id})" class="btn" style="width:auto; padding:8px 18px; font-size:14px;">تأكيد التسليم وتفريغ الدور واستخصام المخزون</button>
+                            <button onclick="dispenseMed(${p.id})" class="btn" style="padding:10px 16px; font-size:14px;">تأكيد التسليم واستخصام المخزون ✅</button>
                         </div>
                         
                         <div style="font-size:15px; margin-top:8px;">
-                            <strong>💊 الأدوية والإجراءات المحددة:</strong> 
+                            <strong>💊 الأدوية والإجراءات:</strong> 
                             <span style="color:#059669; font-weight:bold;">${Array.isArray(p.meds) ? p.meds.join(' | ') : p.meds || 'لا يوجد أدوية محددة'}</span>
                         </div>
 
                         ${p.notes ? `
                             <div class="notes-text">
-                                📝 ملاحظات وتوصيات الطبيب: ${p.notes}
+                                📝 ملاحظات الطبيب: ${p.notes}
                             </div>
                         ` : ''}
                     </div>
@@ -1840,18 +1846,19 @@
             }
 
             await db.from('patients').update({ status: 'completed' }).eq('id', id);
-            alert(`تم إكمال وإغلاق حالة المريض (${patient ? patient.name : ''}) سحابياً بنجاح.`);
+            alert(`تم إكمال وإغلاق حالة المريض (${patient ? patient.name : ''}) بنجاح.`);
             await syncCloudData();
         }
 
         // ==========================================
-        // ماسح الباركود السريع الفوري (الأسطر + المربع DataMatrix + حفظ تلقائي + صوت مستمر)
+        // ماسح الباركود السريع الفوري المحسن لكاميرا الجوال
         // ==========================================
         let isZxingRunning = false;
         let scanLoopTimer = null;
         let activeVideoStream = null;
         let lastScannedCode = '';
         let lastScanTime = 0;
+        let preferredFacingMode = 'environment'; // الكاميرا الخلفية للجوال افتراضياً
 
         function playScannerBeep() {
             try {
@@ -1908,6 +1915,12 @@
             if (bBox) bBox.style.display = 'none';
         }
 
+        async function switchCameraFacing() {
+            preferredFacingMode = (preferredFacingMode === 'environment') ? 'user' : 'environment';
+            stopAllCameras();
+            await toggleZXingScanner();
+        }
+
         async function toggleZXingScanner() {
             const box = document.getElementById('barcode-scanner-box');
             if (isZxingRunning) {
@@ -1917,34 +1930,40 @@
             stopAllCameras();
             box.style.display = 'block';
             const statusMsg = document.getElementById('scanner-status-msg');
-            statusMsg.innerText = '⚡ جاري تشغيل الماسح المستمر...';
+            statusMsg.innerText = '⚡ جاري تشغيل كاميرا الجوال...';
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                stopAllCameras();
+                statusMsg.innerText = '⚠️ المتصفح يمنع الكاميرا — يجب فتح الموقع عبر رابط HTTPS آمن.';
+                return;
+            }
 
             try {
-                const devices = await navigator.mediaDevices.enumerateDevices();
-                const videoDevices = devices.filter(d => d.kind === 'videoinput');
-                
                 let stream = null;
-                if (videoDevices.length > 0) {
-                    for (const dev of videoDevices) {
-                        try {
-                            stream = await navigator.mediaDevices.getUserMedia({
-                                video: { deviceId: { exact: dev.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
-                                audio: false
-                            });
-                            if (stream) break;
-                        } catch (e) {}
-                    }
-                }
-                if (!stream) {
-                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+                // طلب الكاميرا الخلفية مباشرة بأولوية للجوال مع التركيز المستمر
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            facingMode: { ideal: preferredFacingMode },
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            focusMode: { ideal: 'continuous' }
+                        },
+                        audio: false
+                    });
+                } catch (e1) {
+                    // خطة احتياطية لأي جهاز لا يدعم القيود المتقدمة
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                 }
 
                 activeVideoStream = stream;
                 const videoEl = document.getElementById('zxing-video');
+                videoEl.setAttribute('playsinline', true);
+                videoEl.setAttribute('webkit-playsinline', true);
                 videoEl.srcObject = activeVideoStream;
                 await videoEl.play();
                 isZxingRunning = true;
-                statusMsg.innerText = '⚡ الماسح نشط ومستمر — ارفع أي دواء (أسطر أو مربع) وسيحفظ تلقائياً';
+                statusMsg.innerText = '⚡ الكاميرا نشطة — وجّهها نحو باركود الدواء وسيُحفظ تلقائياً';
 
                 let nativeDetector = ('BarcodeDetector' in window)
                     ? new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'itf', 'upc_a', 'upc_e', 'data_matrix', 'qr_code', 'pdf417', 'aztec'] })
@@ -1987,14 +2006,13 @@
                             }
                         }
 
-                        // دقة متوازنة لقراءة الباركود المربع DataMatrix والأسطر بدقة وسرعة
-                        const scale = Math.min(1, 720 / w);
+                        const scale = Math.min(1, 640 / w);
                         canvas.width = Math.round(w * scale);
                         canvas.height = Math.round(h * scale);
                         ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
 
                         const img = new Image();
-                        img.src = canvas.toDataURL('image/jpeg', 0.85);
+                        img.src = canvas.toDataURL('image/jpeg', 0.8);
                         await img.decode();
                         const res = await zxingFallback.decodeFromImageElement(img);
                         if (res && res.getText()) {
@@ -2002,11 +2020,11 @@
                         }
                     } catch (e) {}
                     busyFrame = false;
-                }, 90);
+                }, 120);
 
             } catch (err) {
                 stopAllCameras();
-                statusMsg.innerText = '⚠️ تعذر فتح الكاميرا — تأكد من إغلاق أي برنامج آخر يستخدم الكاميرا.';
+                statusMsg.innerText = '⚠️ تعذر فتح كاميرا الجوال — تأكد من منح صلاحية الكاميرا للمتصفح.';
             }
         }
 
@@ -2015,18 +2033,17 @@
             const cleanCode = extractDrugCodeFromRaw(rawText.trim());
             const now = Date.now();
 
-            // الكاميرا تبقى مفتوحة ومستمرة حتى ترفع الدواء التالي مباشرة
             if (cleanCode && (cleanCode !== lastScannedCode || (now - lastScanTime) > 2500)) {
                 lastScannedCode = cleanCode;
                 lastScanTime = now;
                 playScannerBeep();
+                if (navigator.vibrate) navigator.vibrate(100); // اهتزاز خفيف للجوال عند الالتقاط
                 handleScannedDrugCode(cleanCode);
             }
         }
 
         function extractDrugCodeFromRaw(raw) {
             const cleaned = raw.replace(/[\x00-\x1F\x7F\r\n]/g, '').trim();
-            // استخراج رقم المنتج من الباركود المربع GS1 DataMatrix أو متعدد الأسطر
             const gs1Match = cleaned.match(/\(?01\)?(\d{13,14})/);
             if (gs1Match) {
                 return gs1Match[1];
@@ -2063,7 +2080,6 @@
 
             const tasks = [];
             for (const c of candidates) {
-                // 1. قواعد بيانات OpenFacts (منتجات، أغذية، تجميل)
                 [
                     `https://world.openproductsfacts.org/api/v0/product/${encodeURIComponent(c)}.json`,
                     `https://world.openfoodfacts.org/api/v0/product/${encodeURIComponent(c)}.json`,
@@ -2080,7 +2096,6 @@
                     })());
                 });
 
-                // 2. قاعدة بيانات الأدوية العالمية OpenFDA
                 const ndcClean = c.replace(/^0+/, '');
                 tasks.push((async () => {
                     const res = await fetchWithTimeout(`https://api.fda.gov/drug/ndc.json?search=package_ndc:"${encodeURIComponent(ndcClean)}"+OR+product_ndc:"${encodeURIComponent(ndcClean)}"&limit=1`, 2200);
@@ -2093,7 +2108,6 @@
                     throw new Error('not_found');
                 })());
 
-                // 3. قاعدة بيانات UPCitemdb للأدوية والمنتجات
                 tasks.push((async () => {
                     const res = await fetchWithTimeout(`https://api.upcitemdb.com/prod/trial/lookup?upc=${encodeURIComponent(c)}`, 2200);
                     const data = await res.json();
@@ -2128,7 +2142,6 @@
                 m.name.includes(code) || m.name.includes(shortCode) || (cachedName && m.name.toLowerCase() === cachedName.toLowerCase())
             );
 
-            // إذا كان الدواء موجوداً بالمخزن -> يحفظ تلقائياً (+1) مع صوت بدون ما تضغط أي زر
             if (existingMed) {
                 const newQty = (parseInt(existingMed.qty) || 0) + 1;
                 nameInput.value = existingMed.name;
@@ -2140,15 +2153,14 @@
                 const { error } = await db.from('inventory').update({ qty: newQty }).eq('id', existingMed.id);
                 if (!error) {
                     playScannerBeep();
-                    statusMsg.innerText = `✅ تم الحفظ التلقائي! (${existingMed.name}) — الرصيد الآن: ${newQty} | ارفع المنتج التالي`;
+                    statusMsg.innerText = `✅ تم الحفظ التلقائي! (${existingMed.name}) — الرصيد: ${newQty}`;
                     await syncCloudData();
                 }
                 return;
             }
 
-            // صوت أثناء البحث عن اسم الدواء الجديد
             playSearchTickSound();
-            statusMsg.innerText = `🔊 جاري البحث بالصوت عن اسم الدواء (${shortCode})...`;
+            statusMsg.innerText = `🔊 جاري البحث عن اسم الدواء (${shortCode})...`;
             nameInput.value = '';
 
             const detectedName = await searchBarcodeOnline(code);
@@ -2156,14 +2168,14 @@
             if (detectedName) {
                 playScannerBeep();
                 nameInput.value = detectedName;
-                statusMsg.innerText = `✅ تم جلب الاسم: (${detectedName}) — اكتب السعر والكمية ثم احفظ (وسيحفظ تلقائياً بعدها)`;
+                statusMsg.innerText = `✅ تم جلب الاسم: (${detectedName}) — اكتب السعر والكمية ثم احفظ`;
                 qtyInput.value = 1;
                 priceInput.focus();
             } else {
                 playSearchTickSound();
                 nameInput.value = '';
                 nameInput.placeholder = `اكتب اسم الدواء (${shortCode})...`;
-                statusMsg.innerText = `⚠️ الدواء غير مسجل عالمياً (${shortCode}) — اكتب اسمه وسعره مرة واحدة وسيحفظ تلقائياً في كل مرة قادمة`;
+                statusMsg.innerText = `⚠️ الدواء غير مسجل (${shortCode}) — اكتب اسمه وسعره مرة واحدة`;
                 nameInput.focus();
             }
         }
@@ -2215,7 +2227,7 @@
             e.target.reset();
             nameInput.placeholder = 'امسح الباركود أو اكتب اسم الدواء...';
             const statusMsg = document.getElementById('scanner-status-msg');
-            if (statusMsg) statusMsg.innerText = `✅ تم حفظ (${name}) — الكاميرا ما زالت مفتوحة، ارفع المنتج التالي`;
+            if (statusMsg) statusMsg.innerText = `✅ تم حفظ (${name}) — الكاميرا جاهزة للمنتج التالي`;
             playScannerBeep();
             await syncCloudData();
         }
@@ -2264,11 +2276,11 @@
                 <tr>
                     <td style="font-weight:bold; font-size:15px;">${i.name}</td>
                     <td style="color:#059669; font-weight:bold;">${i.price} ₪</td>
-                    <td style="font-weight:bold; color:${i.qty < 5 ? '#ef4444' : '#059669'};">${i.qty} عبوة متبقية</td>
-                    <td style="font-weight:bold; color:#2563eb;">${usedTodayCount} عبوة مصروفة اليوم</td>
-                    <td style="font-weight:bold; color:#d97706;">${totalUsedCount} عبوة إجمالي</td>
-                    <td class="no-print">
-                        <button onclick="editInventoryMed(${i.id})" class="btn-orange" style="margin-left:4px;">✏️ تعديل / تزويد</button>
+                    <td style="font-weight:bold; color:${i.qty < 5 ? '#ef4444' : '#059669'};">${i.qty} عبوة</td>
+                    <td style="font-weight:bold; color:#2563eb;">${usedTodayCount} عبوة</td>
+                    <td style="font-weight:bold; color:#d97706;">${totalUsedCount} عبوة</td>
+                    <td class="no-print" style="white-space:nowrap;">
+                        <button onclick="editInventoryMed(${i.id})" class="btn-orange" style="margin-left:4px;">✏️ تعديل</button>
                         <button onclick="deleteInventoryMed(${i.id})" class="btn-red">🗑️ حذف</button>
                     </td>
                 </tr>`;
@@ -2333,7 +2345,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `تقرير_مخزن_${currentHospName}_${todayStr}.xls`;
@@ -2350,13 +2362,9 @@
             const expenses = expensesInput ? (parseFloat(expensesInput.value) || 0) : 0;
             const netProfit = Math.max(0, totalIncome - expenses);
 
-            const statPat = document.getElementById('statPatients');
-            const statInc = document.getElementById('statIncome');
-            const statProf = document.getElementById('statProfit');
-
-            if(statPat) statPat.innerText = cloudPatients.length;
-            if(statInc) statInc.innerText = `${totalIncome} ₪`;
-            if(statProf) statProf.innerText = `${netProfit} ₪`;
+            if(document.getElementById('statPatients')) document.getElementById('statPatients').innerText = cloudPatients.length;
+            if(document.getElementById('statIncome')) document.getElementById('statIncome').innerText = `${totalIncome} ₪`;
+            if(document.getElementById('statProfit')) document.getElementById('statProfit').innerText = `${netProfit} ₪`;
 
             calculatePaymentStats();
 
@@ -2405,7 +2413,7 @@
             tbody.innerHTML = cloudPatients.map((p, idx) => `
                 <tr>
                     <td>${p.date || '-'}</td>
-                    <td style="font-weight:bold; color:#2563eb;">[دور ${p.queueNum || (idx + 1)}]</td>
+                    <td style="font-weight:bold; color:#2563eb;">[${p.queueNum || (idx + 1)}]</td>
                     <td style="font-weight:bold;">${p.name}</td>
                     <td>${p.dept}</td>
                     <td style="color:#0284c7; font-weight:bold;">${p.doctorName || '-'}</td>
@@ -2449,7 +2457,7 @@
                 .from('users')
                 .insert([{ username, password, role: roleName, dept }]);
 
-            btn.innerText = 'إنشاء وتخزين الحساب بـ Supabase لكل الأجهزة ☁️';
+            btn.innerText = 'إنشاء وتخزين الحساب سحابياً ☁️';
             btn.disabled = false;
 
             if (error) {
@@ -2479,7 +2487,7 @@
                     <td>•••••• (${u.password})</td>
                     <td>
                         ${u.username !== 'admin' 
-                            ? `<button onclick="deleteUser('${u.username}')" class="btn-red">🗑️ حذف الحساب سحابياً</button>` 
+                            ? `<button onclick="deleteUser('${u.username}')" class="btn-red">🗑️ حذف</button>` 
                             : '<span style="color:#94a3b8; font-size:12px;">حساب رئيسي</span>'}
                     </td>
                 </tr>
@@ -2487,7 +2495,7 @@
         }
 
         // ==========================================
-        // نظام الدردشة والصوت والمكالمات المباشرة (WhatsApp Luxury Edition)
+        // نظام الدردشة والصوت والمكالمات المباشرة
         // ==========================================
         let waMessages = [];
         let lastKnownMsgId = null;
@@ -2677,11 +2685,11 @@
                 const time = new Date(m.created_at).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
                 const senderLabel = formatUserWithRole(m.sender_name);
                 const content = m.audio_url
-                    ? `<audio controls src="${m.audio_url}" style="width:220px; height:36px; margin-top:4px;"></audio>`
+                    ? `<audio controls src="${m.audio_url}" style="width:210px; height:36px; margin-top:4px;"></audio>`
                     : `<div style="font-size:14px; color:#111b21; word-break:break-word; line-height:1.45;">${m.message || ''}</div>`;
 
                 return `
-                    <div style="align-self:${align}; background:${bg}; padding:8px 12px; border-radius:12px; max-width:84%; box-shadow:0 1px 3px rgba(0,0,0,0.12);">
+                    <div style="align-self:${align}; background:${bg}; padding:8px 12px; border-radius:12px; max-width:85%; box-shadow:0 1px 3px rgba(0,0,0,0.12);">
                         <div style="font-size:11px; font-weight:bold; color:#075E54; margin-bottom:3px;">${senderLabel}</div>
                         ${content}
                         <div style="font-size:10px; color:#667781; text-align:left; margin-top:4px;">${time} ${isMine ? '✓✓' : ''}</div>
@@ -2781,7 +2789,7 @@
                 startWhatsAppRingtone();
                 document.getElementById('wa-modal').style.display = 'flex';
                 document.getElementById('wa-call-banner').style.display = 'block';
-                document.getElementById('wa-call-text').innerText = `📞 مكالمة صوتية واردة من: ${formatUserWithRole(callerName)}`;
+                document.getElementById('wa-call-text').innerText = `📞 مكالمة واردة من: ${formatUserWithRole(callerName)}`;
                 document.getElementById('wa-answer-btn').style.display = 'inline-block';
                 document.getElementById('wa-call-status').innerText = '🔔 مكالمة واردة...';
 
@@ -2805,7 +2813,7 @@
         async function startVoiceCall() {
             const target = document.getElementById('wa-receiver-select').value;
             if (target === 'الكل') {
-                alert('اختر موظفاً محدداً من القائمة أعلاه (مثل المحاسب أو الطبيب) للاتصال به صوتياً.');
+                alert('اختر موظفاً محدداً من القائمة أعلاه للاتصال به صوتياً.');
                 return;
             }
             if (!peer || peer.destroyed || peer.disconnected) {
@@ -2828,7 +2836,7 @@
                 currentCall = peer.call(targetId, localStream, { metadata: { caller: getMyChatName() } });
                 currentCall.on('stream', remoteStream => {
                     stopWhatsAppRingtone();
-                    document.getElementById('wa-call-text').innerText = `🟢 متصل صوتياً الآن مع ${formatUserWithRole(target)}`;
+                    document.getElementById('wa-call-text').innerText = `🟢 متصل صوتياً مع ${formatUserWithRole(target)}`;
                     document.getElementById('wa-call-status').innerText = '🟢 في مكالمة صوتية';
                     const remoteAudio = document.getElementById('wa-remote-audio');
                     remoteAudio.srcObject = remoteStream;
