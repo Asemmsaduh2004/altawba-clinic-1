@@ -387,12 +387,12 @@
 
             <hr style="margin:22px 0; border:0; border-top:1px dashed #cbd5e1;">
 
-            <h2>📦 إدارة مخزن الأدوية وماسح كاميرا الجوال</h2>
+            <h2>📦 إدارة مخزن الأدوية وماسح الباركود (جوال / لابتوب)</h2>
 
             <!-- زر تشغيل الماسح الضوئي الحي المخصص للجوال والكمبيوتر -->
             <div class="no-print" style="margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                 <button type="button" id="toggle-scanner-btn" onclick="toggleZXingScanner()" class="btn btn-blue" style="width:100%; max-width:360px; font-size:15px;">
-                    📷 فتح كاميرا الجوال لمسح الباركود السريع
+                    📷 فتح الكاميرا لمسح الباركود (جوال / لابتوب)
                 </button>
                 <span id="scanner-status-msg" style="font-size:14px; font-weight:bold; color:#059669; width:100%;"></span>
             </div>
@@ -400,11 +400,11 @@
             <!-- صندوق الماسح الضوئي المتجاوب للجوال -->
             <div id="barcode-scanner-box" class="no-print" style="display:none; background:#090d16; padding:14px; border-radius:16px; margin-bottom:18px; text-align:center; border:2px solid #10b981; box-shadow:0 10px 30px rgba(0,0,0,0.4);">
                 <div style="color:#6ee7b7; font-size:13px; font-weight:bold; margin-bottom:10px;">
-                    ⚡ وجّه كاميرا الجوال الخلفية نحو باركود الدواء (مربع أو خطوط)
+                    ⚡ وجّه الكاميرا نحو باركود الدواء (مربع DataMatrix أو خطوط) وسيتم المسح تلقائياً
                 </div>
                 
                 <div style="position:relative; display:inline-block; width:100%; max-width:420px; border-radius:12px; overflow:hidden; border:3px solid #10b981; background:#000;">
-                    <video id="zxing-video" autoplay playsinline webkit-playsinline muted style="width:100%; max-height:300px; object-fit:cover; display:block;"></video>
+                    <video id="zxing-video" autoplay playsinline webkit-playsinline muted style="width:100%; max-height:320px; object-fit:cover; display:block; background:#000;"></video>
                     <div style="position:absolute; top:20%; left:10%; right:10%; bottom:20%; border:2px dashed rgba(255,255,255,0.85); border-radius:10px; pointer-events:none;">
                         <div style="position:absolute; left:0; right:0; height:3px; background:#ef4444; box-shadow:0 0 12px #ef4444, 0 0 20px #ef4444; animation:laserScan 1s infinite alternate ease-in-out;"></div>
                     </div>
@@ -1851,20 +1851,23 @@
         }
 
         // ==========================================
-        // ماسح الباركود السريع الفوري المحسن لكاميرا الجوال
+        // ماسح الباركود الموحد (الجوال واللابتوب) عالي التوافق
         // ==========================================
         let isZxingRunning = false;
         let scanLoopTimer = null;
         let activeVideoStream = null;
         let lastScannedCode = '';
         let lastScanTime = 0;
-        let preferredFacingMode = 'environment'; // الكاميرا الخلفية للجوال افتراضياً
+        let preferredFacingMode = 'environment';
+        let availableVideoDevices = [];
+        let currentDeviceIndex = 0;
 
         function playScannerBeep() {
             try {
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
+                if (ctx.state === 'suspended') ctx.resume();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'square';
@@ -1883,6 +1886,7 @@
                 const AudioCtx = window.AudioContext || window.webkitAudioContext;
                 if (!AudioCtx) return;
                 const ctx = new AudioCtx();
+                if (ctx.state === 'suspended') ctx.resume();
                 const osc = ctx.createOscillator();
                 const gain = ctx.createGain();
                 osc.type = 'sine';
@@ -1913,61 +1917,127 @@
             }
             const bBox = document.getElementById('barcode-scanner-box');
             if (bBox) bBox.style.display = 'none';
+            const toggleBtn = document.getElementById('toggle-scanner-btn');
+            if (toggleBtn) toggleBtn.innerText = '📷 فتح الكاميرا لمسح الباركود (جوال / لابتوب)';
         }
 
         async function switchCameraFacing() {
-            preferredFacingMode = (preferredFacingMode === 'environment') ? 'user' : 'environment';
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            if (!isMobile && availableVideoDevices.length > 1) {
+                currentDeviceIndex = (currentDeviceIndex + 1) % availableVideoDevices.length;
+            } else {
+                preferredFacingMode = (preferredFacingMode === 'environment') ? 'user' : 'environment';
+            }
             stopAllCameras();
-            await toggleZXingScanner();
+            await toggleZXingScanner(true);
         }
 
-        async function toggleZXingScanner() {
+        async function toggleZXingScanner(forceUseDeviceIndex = false) {
             const box = document.getElementById('barcode-scanner-box');
+            const toggleBtn = document.getElementById('toggle-scanner-btn');
             if (isZxingRunning) {
                 stopAllCameras();
                 return;
             }
             stopAllCameras();
             box.style.display = 'block';
+            if (toggleBtn) toggleBtn.innerText = '⏹ إغلاق الكاميرا';
             const statusMsg = document.getElementById('scanner-status-msg');
-            statusMsg.innerText = '⚡ جاري تشغيل كاميرا الجوال...';
+            statusMsg.innerText = '⚡ جاري تشغيل الكاميرا...';
+
+            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
+                stopAllCameras();
+                statusMsg.innerText = '⚠️ تنبيه: المتصفح يمنع الكاميرا على الروابط غير الآمنة (HTTP). افتح الموقع عبر HTTPS.';
+                return;
+            }
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 stopAllCameras();
-                statusMsg.innerText = '⚠️ المتصفح يمنع الكاميرا — يجب فتح الموقع عبر رابط HTTPS آمن.';
+                statusMsg.innerText = '⚠️ هذا المتصفح لا يدعم تشغيل الكاميرا، يرجى استخدام Chrome أو Safari.';
                 return;
             }
 
             try {
                 let stream = null;
-                // طلب الكاميرا الخلفية مباشرة بأولوية للجوال مع التركيز المستمر
+                const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+                // جلب قائمة الكاميرات المتوفرة (مفيد للابتوب المزود بأكثر من كاميرا أو كاميرا خارجية)
                 try {
-                    stream = await navigator.mediaDevices.getUserMedia({
-                        video: {
-                            facingMode: { ideal: preferredFacingMode },
-                            width: { ideal: 1280 },
-                            height: { ideal: 720 },
-                            focusMode: { ideal: 'continuous' }
-                        },
-                        audio: false
-                    });
-                } catch (e1) {
-                    // خطة احتياطية لأي جهاز لا يدعم القيود المتقدمة
-                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    const devices = await navigator.mediaDevices.enumerateDevices();
+                    availableVideoDevices = devices.filter(d => d.kind === 'videoinput');
+                } catch (e) {}
+
+                // محاولة 1: استخدام deviceId محدد عند التبديل على اللابتوب
+                if (!isMobile && forceUseDeviceIndex && availableVideoDevices.length > 0) {
+                    const chosenDev = availableVideoDevices[currentDeviceIndex];
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { deviceId: { exact: chosenDev.deviceId }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                            audio: false
+                        });
+                    } catch (e) {}
                 }
+
+                // محاولة 2: للجوال (الكاميرا الخلفية أو الأمامية حسب الاختيار)
+                if (!stream && isMobile) {
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: {
+                                facingMode: { ideal: preferredFacingMode },
+                                width: { ideal: 1280 },
+                                height: { ideal: 720 }
+                            },
+                            audio: false
+                        });
+                    } catch (e) {}
+                }
+
+                // محاولة 3: للابتوب أو كخيار بديل قياسي يضمن العمل على جميع الكاميرات
+                if (!stream) {
+                    try {
+                        stream = await navigator.mediaDevices.getUserMedia({
+                            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+                            audio: false
+                        });
+                    } catch (e) {
+                        // محاولة 4: أبسط طلب ممكن لأي كاميرا قديمة أو ويب كام
+                        stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+                    }
+                }
+
+                // تفعيل التركيز التلقائي المستمر إن كان مدعوماً في المتصفح/الجهاز
+                try {
+                    const videoTrack = stream.getVideoTracks()[0];
+                    if (videoTrack && videoTrack.getCapabilities) {
+                        const caps = videoTrack.getCapabilities();
+                        if (caps.focusMode && caps.focusMode.includes('continuous')) {
+                            await videoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+                        }
+                    }
+                } catch (e) {}
 
                 activeVideoStream = stream;
                 const videoEl = document.getElementById('zxing-video');
-                videoEl.setAttribute('playsinline', true);
-                videoEl.setAttribute('webkit-playsinline', true);
+                videoEl.setAttribute('playsinline', '');
+                videoEl.setAttribute('webkit-playsinline', '');
+                videoEl.setAttribute('muted', '');
+                videoEl.muted = true;
                 videoEl.srcObject = activeVideoStream;
+                
                 await videoEl.play();
                 isZxingRunning = true;
-                statusMsg.innerText = '⚡ الكاميرا نشطة — وجّهها نحو باركود الدواء وسيُحفظ تلقائياً';
+                statusMsg.innerText = '⚡ الكاميرا نشطة — وجّه الباركود أمام العدسة وسيتم التعرف عليه فوراً';
 
-                let nativeDetector = ('BarcodeDetector' in window)
-                    ? new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'itf', 'upc_a', 'upc_e', 'data_matrix', 'qr_code', 'pdf417', 'aztec'] })
-                    : null;
+                let nativeDetector = null;
+                if ('BarcodeDetector' in window) {
+                    try {
+                        nativeDetector = new BarcodeDetector({
+                            formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'itf', 'upc_a', 'upc_e', 'data_matrix', 'qr_code', 'pdf417', 'aztec']
+                        });
+                    } catch (e) {
+                        nativeDetector = null;
+                    }
+                }
 
                 const hints = new Map();
                 hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
@@ -2006,13 +2076,13 @@
                             }
                         }
 
-                        const scale = Math.min(1, 640 / w);
+                        const scale = Math.min(1, 720 / w);
                         canvas.width = Math.round(w * scale);
                         canvas.height = Math.round(h * scale);
                         ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
 
                         const img = new Image();
-                        img.src = canvas.toDataURL('image/jpeg', 0.8);
+                        img.src = canvas.toDataURL('image/jpeg', 0.85);
                         await img.decode();
                         const res = await zxingFallback.decodeFromImageElement(img);
                         if (res && res.getText()) {
@@ -2020,11 +2090,19 @@
                         }
                     } catch (e) {}
                     busyFrame = false;
-                }, 120);
+                }, 130);
 
             } catch (err) {
                 stopAllCameras();
-                statusMsg.innerText = '⚠️ تعذر فتح كاميرا الجوال — تأكد من منح صلاحية الكاميرا للمتصفح.';
+                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                    statusMsg.innerText = '⚠️ تم رفض إذن الكاميرا! اضغط على أيقونة القفل بجانب رابط الموقع واسمح بالكاميرا.';
+                } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
+                    statusMsg.innerText = '⚠️ لم يتم العثور على كاميرا متصلة بهذا الجهاز.';
+                } else if (err.name === 'NotReadableError' || err.name === 'TrackStartError') {
+                    statusMsg.innerText = '⚠️ الكاميرا قيد الاستخدام في تطبيق أو تبويب آخر، أغلق التطبيق الآخر وحاول مجدداً.';
+                } else {
+                    statusMsg.innerText = '⚠️ تعذر فتح الكاميرا: ' + (err.message || 'تأكد من الصلاحيات ورابط HTTPS');
+                }
             }
         }
 
