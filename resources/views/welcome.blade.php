@@ -87,6 +87,7 @@
             100% { top: 88%; }
         }
 
+        /* زر ونافذة التواصل متجاوبة للجوال */
         #wa-float-btn {
             display: none;
             position: fixed;
@@ -131,6 +132,7 @@
         }
         .ringing-pulse { animation: pulseRing 1.4s infinite; }
 
+        /* تحسينات شاشة الجوال الصغيرة */
         @media (max-width: 640px) {
             .header-container { justify-content: center; text-align: center; }
             .logo-area { width: 100%; justify-content: center; }
@@ -387,15 +389,11 @@
 
             <h2>📦 إدارة مخزن الأدوية وماسح كاميرا الجوال</h2>
 
-            <!-- أزرار تشغيل الكاميرا للجوال (البث المباشر + التقاط صورة فورية) -->
+            <!-- زر تشغيل الماسح الضوئي الحي المخصص للجوال والكمبيوتر -->
             <div class="no-print" style="margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
-                <button type="button" id="toggle-scanner-btn" onclick="toggleZXingScanner()" class="btn btn-blue" style="flex:1; min-width:220px; font-size:15px;">
-                    📷 فتح كاميرا الجوال (مسح مباشر)
+                <button type="button" id="toggle-scanner-btn" onclick="toggleZXingScanner()" class="btn btn-blue" style="width:100%; max-width:360px; font-size:15px;">
+                    📷 فتح كاميرا الجوال لمسح الباركود السريع
                 </button>
-                <label for="mobile-camera-capture" class="btn" style="flex:1; min-width:200px; font-size:15px; cursor:pointer; margin:0; background:linear-gradient(135deg, #0d9488, #0f766e);">
-                    📸 تصوير الباركود بكاميرا الجوال
-                </label>
-                <input type="file" id="mobile-camera-capture" accept="image/*" capture="environment" onchange="handlePhotoBarcodeScan(event)" style="display:none;">
                 <span id="scanner-status-msg" style="font-size:14px; font-weight:bold; color:#059669; width:100%;"></span>
             </div>
 
@@ -406,7 +404,7 @@
                 </div>
                 
                 <div style="position:relative; display:inline-block; width:100%; max-width:420px; border-radius:12px; overflow:hidden; border:3px solid #10b981; background:#000;">
-                    <video id="zxing-video" autoplay playsinline webkit-playsinline muted style="width:100%; height:260px; object-fit:cover; display:block;"></video>
+                    <video id="zxing-video" autoplay playsinline webkit-playsinline muted style="width:100%; max-height:300px; object-fit:cover; display:block;"></video>
                     <div style="position:absolute; top:20%; left:10%; right:10%; bottom:20%; border:2px dashed rgba(255,255,255,0.85); border-radius:10px; pointer-events:none;">
                         <div style="position:absolute; left:0; right:0; height:3px; background:#ef4444; box-shadow:0 0 12px #ef4444, 0 0 20px #ef4444; animation:laserScan 1s infinite alternate ease-in-out;"></div>
                     </div>
@@ -917,10 +915,7 @@
             const med = cloudInventory.find(i => i.id == id);
             if (!med) return;
 
-            const addQtyStr = prompt(`تعديل/تزويد مخزون دواء (${med.name}):
-الكمية المتبقية حالياً: [${med.qty} عبوة].
-
-أدخل الكمية الجديدة الإجمالية:`, med.qty);
+            const addQtyStr = prompt(`تعديل/تزويد مخزون دواء (${med.name}):\nالكمية المتبقية حالياً: [${med.qty} عبوة].\n\nأدخل الكمية الجديدة الإجمالية:`, med.qty);
             if (addQtyStr === null) return;
             const newQty = parseInt(addQtyStr);
 
@@ -1218,8 +1213,7 @@
                 return;
             }
 
-            alert(`تم تسجيل المريض (${newPatient.name}) سحابياً بنجاح.
-رقم الدور: [${newPatient.queueNum}]`);
+            alert(`تم تسجيل المريض (${newPatient.name}) سحابياً بنجاح.\nرقم الدور: [${newPatient.queueNum}]`);
             e.target.reset();
             renderDepartmentsUI();
             await syncCloudData();
@@ -1299,7 +1293,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `قائمة_مرضى_الاستقبال_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1604,7 +1598,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `كشف_العمليات_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1649,7 +1643,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `إحصائيات_الأطباء_${currentHospName}_${new Date().toISOString().slice(0,10)}.xls`;
@@ -1729,7 +1723,7 @@
                 <td style="color:#2563eb;">${grandTotal} ₪</td>
             </tr></table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `تقرير_ملخص_حسابات_${currentHospName}.xls`;
@@ -1857,14 +1851,14 @@
         }
 
         // ==========================================
-        // ماسح الباركود السريع المتوافق 100% مع الجوال واللابتوب
+        // ماسح الباركود السريع الفوري المحسن لكاميرا الجوال
         // ==========================================
         let isZxingRunning = false;
         let scanLoopTimer = null;
         let activeVideoStream = null;
         let lastScannedCode = '';
         let lastScanTime = 0;
-        let preferredFacingMode = 'environment';
+        let preferredFacingMode = 'environment'; // الكاميرا الخلفية للجوال افتراضياً
 
         function playScannerBeep() {
             try {
@@ -1927,60 +1921,6 @@
             await toggleZXingScanner();
         }
 
-        function getZxingReader() {
-            const hints = new Map();
-            hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
-            hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-                ZXing.BarcodeFormat.DATA_MATRIX,
-                ZXing.BarcodeFormat.EAN_13,
-                ZXing.BarcodeFormat.EAN_8,
-                ZXing.BarcodeFormat.CODE_128,
-                ZXing.BarcodeFormat.CODE_39,
-                ZXing.BarcodeFormat.UPC_A,
-                ZXing.BarcodeFormat.UPC_E,
-                ZXing.BarcodeFormat.QR_CODE,
-                ZXing.BarcodeFormat.ITF,
-                ZXing.BarcodeFormat.PDF_417
-            ]);
-            return new ZXing.BrowserMultiFormatReader(hints);
-        }
-
-        // قراءة الباركود من صورة ملتقطة بكاميرا الجوال مباشرة (حل بديل سريع ومضمون 100%)
-        async function handlePhotoBarcodeScan(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const statusMsg = document.getElementById('scanner-status-msg');
-            statusMsg.innerText = '⏳ جاري قراءة الباركود من الصورة...';
-
-            try {
-                const reader = new FileReader();
-                reader.onload = async function(e) {
-                    const img = new Image();
-                    img.onload = async function() {
-                        try {
-                            const zxingReader = getZxingReader();
-                            const res = await zxingReader.decodeFromImageElement(img);
-                            if (res && res.getText()) {
-                                const cleanCode = extractDrugCodeFromRaw(res.getText().trim());
-                                playScannerBeep();
-                                if (navigator.vibrate) navigator.vibrate(100);
-                                handleScannedDrugCode(cleanCode);
-                            } else {
-                                statusMsg.innerText = '⚠️ لم يتم العثور على باركود واضح في الصورة، حاول الاقتراب أكثر.';
-                            }
-                        } catch (err) {
-                            statusMsg.innerText = '⚠️ تعذرت قراءة الباركود من الصورة — تأكد من وضوح الباركود وإضاءة المكان.';
-                        }
-                    };
-                    img.src = e.target.result;
-                };
-                reader.readAsDataURL(file);
-            } catch (err) {
-                statusMsg.innerText = '⚠️ حدث خطأ أثناء فتح الصورة.';
-            }
-            event.target.value = '';
-        }
-
         async function toggleZXingScanner() {
             const box = document.getElementById('barcode-scanner-box');
             if (isZxingRunning) {
@@ -1994,42 +1934,57 @@
 
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 stopAllCameras();
-                statusMsg.innerText = '⚠️ المتصفح يمنع الكاميرا المباشرة — استخدم زر (تصوير الباركود بكاميرا الجوال) المجاور.';
+                statusMsg.innerText = '⚠️ المتصفح يمنع الكاميرا — يجب فتح الموقع عبر رابط HTTPS آمن.';
                 return;
             }
 
             try {
                 let stream = null;
-                // أبسط وأضمن قيود متوافقة مع جميع متصفحات الأندرويد والآيفون
+                // طلب الكاميرا الخلفية مباشرة بأولوية للجوال مع التركيز المستمر
                 try {
                     stream = await navigator.mediaDevices.getUserMedia({
-                        video: { facingMode: preferredFacingMode },
+                        video: {
+                            facingMode: { ideal: preferredFacingMode },
+                            width: { ideal: 1280 },
+                            height: { ideal: 720 },
+                            focusMode: { ideal: 'continuous' }
+                        },
                         audio: false
                     });
                 } catch (e1) {
-                    stream = await navigator.mediaDevices.getUserMedia({
-                        video: true,
-                        audio: false
-                    });
+                    // خطة احتياطية لأي جهاز لا يدعم القيود المتقدمة
+                    stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
                 }
 
                 activeVideoStream = stream;
                 const videoEl = document.getElementById('zxing-video');
-                videoEl.setAttribute('playsinline', '');
-                videoEl.setAttribute('webkit-playsinline', '');
-                videoEl.muted = true;
+                videoEl.setAttribute('playsinline', true);
+                videoEl.setAttribute('webkit-playsinline', true);
                 videoEl.srcObject = activeVideoStream;
-
-                await new Promise((resolve) => {
-                    videoEl.onloadedmetadata = () => resolve();
-                    setTimeout(resolve, 1000);
-                });
                 await videoEl.play();
-
                 isZxingRunning = true;
                 statusMsg.innerText = '⚡ الكاميرا نشطة — وجّهها نحو باركود الدواء وسيُحفظ تلقائياً';
 
-                const zxingFallback = getZxingReader();
+                let nativeDetector = ('BarcodeDetector' in window)
+                    ? new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'itf', 'upc_a', 'upc_e', 'data_matrix', 'qr_code', 'pdf417', 'aztec'] })
+                    : null;
+
+                const hints = new Map();
+                hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+                hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+                    ZXing.BarcodeFormat.DATA_MATRIX,
+                    ZXing.BarcodeFormat.EAN_13,
+                    ZXing.BarcodeFormat.EAN_8,
+                    ZXing.BarcodeFormat.CODE_128,
+                    ZXing.BarcodeFormat.CODE_39,
+                    ZXing.BarcodeFormat.UPC_A,
+                    ZXing.BarcodeFormat.UPC_E,
+                    ZXing.BarcodeFormat.QR_CODE,
+                    ZXing.BarcodeFormat.ITF,
+                    ZXing.BarcodeFormat.PDF_417
+                ]);
+                const zxingFallback = new ZXing.BrowserMultiFormatReader(hints);
+
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d', { willReadFrequently: true });
                 let busyFrame = false;
@@ -2042,7 +1997,16 @@
                     busyFrame = true;
 
                     try {
-                        const scale = Math.min(1, 600 / w);
+                        if (nativeDetector) {
+                            const codes = await nativeDetector.detect(videoEl);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                onBarcodeDetected(codes[0].rawValue);
+                                busyFrame = false;
+                                return;
+                            }
+                        }
+
+                        const scale = Math.min(1, 640 / w);
                         canvas.width = Math.round(w * scale);
                         canvas.height = Math.round(h * scale);
                         ctx.drawImage(videoEl, 0, 0, canvas.width, canvas.height);
@@ -2056,11 +2020,11 @@
                         }
                     } catch (e) {}
                     busyFrame = false;
-                }, 150);
+                }, 120);
 
             } catch (err) {
                 stopAllCameras();
-                statusMsg.innerText = '⚠️ تعذر البث المباشر (' + (err.name || 'خطأ') + ') — اضغط على زر (📸 تصوير الباركود بكاميرا الجوال) المجاور وسيعمل فوراً.';
+                statusMsg.innerText = '⚠️ تعذر فتح كاميرا الجوال — تأكد من منح صلاحية الكاميرا للمتصفح.';
             }
         }
 
@@ -2073,14 +2037,13 @@
                 lastScannedCode = cleanCode;
                 lastScanTime = now;
                 playScannerBeep();
-                if (navigator.vibrate) navigator.vibrate(100);
+                if (navigator.vibrate) navigator.vibrate(100); // اهتزاز خفيف للجوال عند الالتقاط
                 handleScannedDrugCode(cleanCode);
             }
         }
 
         function extractDrugCodeFromRaw(raw) {
-            const cleaned = raw.replace(/[ -  
-]/g, '').trim();
+            const cleaned = raw.replace(/[\x00-\x1F\x7F\r\n]/g, '').trim();
             const gs1Match = cleaned.match(/\(?01\)?(\d{13,14})/);
             if (gs1Match) {
                 return gs1Match[1];
@@ -2382,7 +2345,7 @@
 
             tableHTML += `</table>`;
 
-            const blob = new Blob(['﻿' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+            const blob = new Blob(['\uFEFF' + tableHTML], { type: 'application/vnd.ms-excel;charset=utf-8;' });
             const link = document.createElement("a");
             link.href = URL.createObjectURL(blob);
             link.download = `تقرير_مخزن_${currentHospName}_${todayStr}.xls`;
