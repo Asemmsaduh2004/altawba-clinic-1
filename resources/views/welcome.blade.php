@@ -392,8 +392,9 @@
             <!-- زر تشغيل الماسح الضوئي الحي المخصص للجوال والكمبيوتر -->
             <div class="no-print" style="margin-bottom:14px; display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
                 <button type="button" id="toggle-scanner-btn" onclick="toggleZXingScanner()" class="btn btn-blue" style="width:100%; max-width:360px; font-size:15px;">
-                    📷 فتح الكاميرا لمسح الباركود (جوال / لابتوب)
+                    📷 فتح الكاميرا لمسح الباركود (جوال / آيفون / لابتوب)
                 </button>
+                <input type="file" id="native-mobile-camera-input" accept="image/*" capture="environment" style="display:none;" onchange="handleNativeMobilePhoto(this)">
                 <span id="scanner-status-msg" style="font-size:14px; font-weight:bold; color:#059669; width:100%;"></span>
             </div>
 
@@ -1918,7 +1919,7 @@
             const bBox = document.getElementById('barcode-scanner-box');
             if (bBox) bBox.style.display = 'none';
             const toggleBtn = document.getElementById('toggle-scanner-btn');
-            if (toggleBtn) toggleBtn.innerText = '📷 فتح الكاميرا لمسح الباركود (جوال / لابتوب)';
+            if (toggleBtn) toggleBtn.innerText = '📷 فتح الكاميرا لمسح الباركود (جوال / آيفون / لابتوب)';
         }
 
         async function switchCameraFacing() {
@@ -1932,28 +1933,103 @@
             await toggleZXingScanner(true);
         }
 
+        async function handleNativeMobilePhoto(input) {
+            if (!input.files || !input.files[0]) return;
+            const file = input.files[0];
+            const statusMsg = document.getElementById('scanner-status-msg');
+            statusMsg.innerText = '⚡ جاري قراءة الباركود من صورة الكاميرا...';
+
+            try {
+                let rawText = '';
+
+                if ('BarcodeDetector' in window) {
+                    try {
+                        const bitmap = await createImageBitmap(file);
+                        const detector = new BarcodeDetector({
+                            formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'code_93', 'itf', 'upc_a', 'upc_e', 'data_matrix', 'qr_code', 'pdf417', 'aztec']
+                        });
+                        const codes = await detector.detect(bitmap);
+                        if (codes && codes.length > 0 && codes[0].rawValue) {
+                            rawText = codes[0].rawValue;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!rawText && typeof ZXing !== 'undefined') {
+                    const imgUrl = URL.createObjectURL(file);
+                    const img = new Image();
+                    img.src = imgUrl;
+                    await img.decode();
+
+                    const hints = new Map();
+                    hints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+                    hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+                        ZXing.BarcodeFormat.DATA_MATRIX,
+                        ZXing.BarcodeFormat.EAN_13,
+                        ZXing.BarcodeFormat.EAN_8,
+                        ZXing.BarcodeFormat.CODE_128,
+                        ZXing.BarcodeFormat.CODE_39,
+                        ZXing.BarcodeFormat.UPC_A,
+                        ZXing.BarcodeFormat.UPC_E,
+                        ZXing.BarcodeFormat.QR_CODE,
+                        ZXing.BarcodeFormat.ITF,
+                        ZXing.BarcodeFormat.PDF_417
+                    ]);
+                    const reader = new ZXing.BrowserMultiFormatReader(hints);
+                    const res = await reader.decodeFromImageElement(img);
+                    URL.revokeObjectURL(imgUrl);
+                    if (res && res.getText()) {
+                        rawText = res.getText();
+                    }
+                }
+
+                if (rawText) {
+                    const cleanCode = extractDrugCodeFromRaw(rawText.trim());
+                    lastScannedCode = cleanCode;
+                    lastScanTime = Date.now();
+                    playScannerBeep();
+                    if (navigator.vibrate) navigator.vibrate(100);
+                    await handleScannedDrugCode(cleanCode);
+                } else {
+                    statusMsg.innerText = '❌ لم يتم التعرف على الباركود. قرّب الكاميرا واجعل الإضاءة واضحة ثم أعد التصوير.';
+                }
+            } catch (err) {
+                statusMsg.innerText = '❌ لم يتم التعرف على الباركود في الصورة، حاول التصوير بوضوح أكثر.';
+            } finally {
+                input.value = '';
+            }
+        }
+
         async function toggleZXingScanner(forceUseDeviceIndex = false) {
             const box = document.getElementById('barcode-scanner-box');
             const toggleBtn = document.getElementById('toggle-scanner-btn');
+            const statusMsg = document.getElementById('scanner-status-msg');
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const isInsecureOrLocal = !window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1';
+
             if (isZxingRunning) {
                 stopAllCameras();
                 return;
             }
-            stopAllCameras();
-            box.style.display = 'block';
-            if (toggleBtn) toggleBtn.innerText = '⏹ إغلاق الكاميرا';
-            const statusMsg = document.getElementById('scanner-status-msg');
-            statusMsg.innerText = '⚡ جاري تشغيل الكاميرا...';
 
-            if (!window.isSecureContext && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') {
-                stopAllCameras();
-                statusMsg.innerText = '⚠️ تنبيه: المتصفح يمنع الكاميرا على الروابط غير الآمنة (HTTP). افتح الموقع عبر HTTPS.';
+            // إذا كان الجهاز هاتف (أندرويد أو آيفون) والملف مفتوح محلياً بدون HTTPS -> افتح كاميرا الجوال الأصلية فوراً بدون رفض أذونات
+            if (isMobile && isInsecureOrLocal) {
+                statusMsg.innerText = '📸 جاري فتح كاميرا الجوال... التقط صورة واضحة للباركود';
+                const nativeCam = document.getElementById('native-mobile-camera-input');
+                if (nativeCam) nativeCam.click();
                 return;
             }
 
-            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            stopAllCameras();
+            box.style.display = 'block';
+            if (toggleBtn) toggleBtn.innerText = '⏹ إغلاق الكاميرا';
+            statusMsg.innerText = '⚡ جاري تشغيل الكاميرا...';
+
+            if (isInsecureOrLocal || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
                 stopAllCameras();
-                statusMsg.innerText = '⚠️ هذا المتصفح لا يدعم تشغيل الكاميرا، يرجى استخدام Chrome أو Safari.';
+                statusMsg.innerText = '📸 جاري فتح كاميرا التصوير لالتقاط الباركود...';
+                const nativeCam = document.getElementById('native-mobile-camera-input');
+                if (nativeCam) nativeCam.click();
                 return;
             }
 
@@ -2094,7 +2170,12 @@
 
             } catch (err) {
                 stopAllCameras();
-                if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
+                const isMob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+                if (isMob) {
+                    statusMsg.innerText = '📸 تم التحويل لكاميرا الجوال المباشرة — التقط صورة للباركود';
+                    const nativeCam = document.getElementById('native-mobile-camera-input');
+                    if (nativeCam) nativeCam.click();
+                } else if (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError') {
                     statusMsg.innerText = '⚠️ تم رفض إذن الكاميرا! اضغط على أيقونة القفل بجانب رابط الموقع واسمح بالكاميرا.';
                 } else if (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError') {
                     statusMsg.innerText = '⚠️ لم يتم العثور على كاميرا متصلة بهذا الجهاز.';
